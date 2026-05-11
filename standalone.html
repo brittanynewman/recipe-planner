@@ -1,0 +1,1892 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pantry — Cook with what you have</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🍳%3C/text%3E%3C/svg%3E" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            cream: { 50:"#fdfaf5", 100:"#fbf5ec", 200:"#f5ead4" },
+            sage:  { 50:"#f3f7f3", 100:"#e3ede3", 200:"#c5d8c5", 300:"#9bbb9b", 400:"#6f9971", 500:"#4f7d52", 600:"#3d6240", 700:"#324e34", 800:"#293f2b", 900:"#1f2f21" },
+            ember: { 50:"#fff6f1", 100:"#ffe8d9", 200:"#ffcdb2", 300:"#ffa078", 400:"#ff7849", 500:"#f5562a", 600:"#dc3f17", 700:"#b53013", 800:"#902915", 900:"#762514" },
+            ink:   { DEFAULT:"#1c1917", soft:"#3a3633", muted:"#6b635c" }
+          },
+          fontFamily: {
+            display: ['"Fraunces"', "ui-serif", "Georgia", "serif"],
+            sans:    ['"Inter"', "ui-sans-serif", "system-ui", "sans-serif"]
+          },
+          boxShadow: {
+            card: "0 1px 2px rgba(28,25,23,0.04), 0 8px 24px -8px rgba(28,25,23,0.10)",
+            "card-hover": "0 2px 4px rgba(28,25,23,0.06), 0 16px 40px -12px rgba(28,25,23,0.18)",
+            soft: "0 1px 2px rgba(28,25,23,0.04), 0 2px 8px rgba(28,25,23,0.04)"
+          },
+          borderRadius: { "4xl": "2rem" }
+        }
+      }
+    }
+  </script>
+  <style>
+    html, body { font-family: "Inter", system-ui, sans-serif; background: #fdfaf5; color: #1c1917; -webkit-font-smoothing: antialiased; }
+    body {
+      background:
+        radial-gradient(1200px 600px at 100% -10%, rgba(255,205,178,0.35), transparent 60%),
+        radial-gradient(900px 500px at -10% 10%, rgba(155,187,155,0.25), transparent 60%),
+        #fdfaf5;
+      min-height: 100vh;
+    }
+    ::selection { background: rgba(245,86,42,0.18); color:#1c1917; }
+    .glass { background: rgba(253,250,245,0.78); backdrop-filter: saturate(140%) blur(14px); -webkit-backdrop-filter: saturate(140%) blur(14px); }
+    .scrollbar-thin { scrollbar-width: thin; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: rgba(28,25,23,0.2); border-radius: 9999px; }
+
+    .gradient-tomato   { background: linear-gradient(135deg,#ff7849 0%,#f5562a 50%,#dc3f17 100%); }
+    .gradient-sage     { background: linear-gradient(135deg,#c5d8c5 0%,#6f9971 60%,#3d6240 100%); }
+    .gradient-saffron  { background: linear-gradient(135deg,#ffd28a 0%,#f5a623 60%,#dc7a17 100%); }
+    .gradient-berry    { background: linear-gradient(135deg,#ffb3c1 0%,#c2185b 60%,#6a1b3a 100%); }
+    .gradient-cream    { background: linear-gradient(135deg,#fdfaf5 0%,#f5ead4 60%,#d9c089 100%); }
+    .gradient-ocean    { background: linear-gradient(135deg,#b6dce6 0%,#4f9aa8 60%,#2c5e6a 100%); }
+    .gradient-cocoa    { background: linear-gradient(135deg,#d7b89a 0%,#8b5a3c 60%,#4a2c1f 100%); }
+    .gradient-citrus   { background: linear-gradient(135deg,#fef3a3 0%,#f4c542 60%,#b88a00 100%); }
+    .gradient-eggplant { background: linear-gradient(135deg,#cdb1d6 0%,#6b3a82 60%,#2e1538 100%); }
+    .gradient-meadow   { background: linear-gradient(135deg,#d4e8a8 0%,#7fa84f 60%,#355d1f 100%); }
+
+    .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+
+    /* Light boot screen until React mounts */
+    #boot { position: fixed; inset:0; display:grid; place-items:center; color:#6b635c; font-family:"Inter",sans-serif; }
+    #boot.hidden { display:none; }
+  </style>
+  <script type="importmap">
+  {
+    "imports": {
+      "react": "https://esm.sh/react@18.3.1",
+      "react/jsx-runtime": "https://esm.sh/react@18.3.1/jsx-runtime",
+      "react-dom/client": "https://esm.sh/react-dom@18.3.1/client",
+      "framer-motion": "https://esm.sh/framer-motion@11.3.19?deps=react@18.3.1,react-dom@18.3.1"
+    }
+  }
+  </script>
+  <script src="https://unpkg.com/@babel/standalone@7.24.7/babel.min.js"></script>
+</head>
+<body>
+  <div id="boot">
+    <div style="text-align:center">
+      <div style="font-size:48px">🍳</div>
+      <p style="margin-top:8px">Warming the pan…</p>
+    </div>
+  </div>
+  <div id="root"></div>
+
+<script type="text/babel" data-type="module" data-presets="react">
+import React, { useState, useEffect, useMemo, useRef } from "react";
+import { createRoot } from "react-dom/client";
+import { motion, AnimatePresence } from "framer-motion";
+
+/* ============ DATA ============ */
+const RECIPES = [
+  { id:"garlic-butter-chicken", name:"Garlic Butter Chicken & Rice",
+    description:"Juicy seared chicken thighs nestled into garlicky, herby rice — the kind of weeknight dinner that tastes like Sunday.",
+    emoji:"🍗", gradient:"saffron", prepTime:10, cookTime:30, servings:4, difficulty:"Easy", mealType:"dinner",
+    tags:["high-protein","comfort","one-pot","kid-friendly"],
+    ingredients:[
+      { name:"chicken thighs", qty:"1.5 lb (6–8 boneless, skin-on)" },
+      { name:"rice",           qty:"1.5 cups long-grain white" },
+      { name:"garlic",         qty:"6 cloves, minced" },
+      { name:"butter",         qty:"4 Tbsp unsalted" },
+      { name:"chicken broth",  qty:"3 cups, low-sodium" },
+      { name:"parsley",        qty:"1/4 cup, chopped" },
+      { name:"salt",           qty:"1 1/2 tsp kosher, divided" },
+      { name:"pepper",         qty:"1 tsp freshly ground" },
+      { name:"olive oil",      qty:"2 Tbsp" }
+    ],
+    directions:[
+      "Preheat oven to 375°F. Pat chicken thighs completely dry with paper towels, then season both sides with 1 tsp salt and the pepper.",
+      "Heat olive oil in a 12-inch oven-safe skillet over medium-high heat until shimmering. Sear thighs skin-side down for 6 minutes (do not move them) until deeply golden. Flip and cook 3 more minutes. Transfer to a plate.",
+      "Reduce heat to medium. Add butter and minced garlic to the pan; cook 1 minute until fragrant but not browned. Add the rice and toast for 2 minutes, stirring constantly to coat every grain.",
+      "Pour in the broth and add the remaining 1/2 tsp salt. Bring to a boil, scraping up any browned bits from the bottom. Nestle the chicken thighs back in skin-side up.",
+      "Cover tightly and transfer to the 375°F oven for 22–25 minutes, until the rice is tender and the chicken reaches 165°F at the thickest point.",
+      "Rest covered off the heat for 5 minutes. Fluff the rice with a fork and finish with chopped parsley before serving."
+    ],
+    nutrition:{calories:540,protein:38,carbs:42,fat:22} },
+
+  { id:"spinach-feta-omelette", name:"Spinach & Feta Omelette",
+    description:"Fluffy three-egg omelette folded around wilted spinach and salty feta. Five minutes, real breakfast energy.",
+    emoji:"🍳", gradient:"meadow", prepTime:3, cookTime:5, servings:1, difficulty:"Easy", mealType:"breakfast",
+    tags:["vegetarian","high-protein","quick","low-carb","gluten-free"],
+    ingredients:[
+      { name:"eggs",    qty:"3 large" },
+      { name:"spinach", qty:"1 cup baby spinach" },
+      { name:"feta",    qty:"1/4 cup crumbled (about 1 oz)" },
+      { name:"butter",  qty:"1 Tbsp unsalted" },
+      { name:"salt",    qty:"1/4 tsp kosher" },
+      { name:"pepper",  qty:"1/8 tsp freshly ground" }
+    ],
+    directions:[
+      "Crack the eggs into a small bowl, add the salt and pepper, and whisk vigorously for 30 seconds until uniform and slightly frothy.",
+      "Melt the butter in an 8-inch nonstick pan over medium-low heat (about 300°F). Swirl to coat the bottom evenly.",
+      "Pour in the eggs and let them set for 30 seconds. Using a silicone spatula, gently push the cooked edges toward the center while tilting the pan so uncooked egg flows to the edges.",
+      "When the eggs are mostly set but still glossy on top (about 90 seconds), scatter the spinach and feta over one half.",
+      "Fold the empty half over the filling. Slide onto a plate and serve immediately."
+    ],
+    nutrition:{calories:360,protein:24,carbs:4,fat:27} },
+
+  { id:"creamy-tomato-pasta", name:"Creamy Tomato Penne",
+    description:"Silky tomato sauce hugged by penne, finished with parmesan and basil. The pantry hero pasta you'll memorize.",
+    emoji:"🍝", gradient:"tomato", prepTime:5, cookTime:25, servings:4, difficulty:"Easy", mealType:"dinner",
+    tags:["vegetarian","comfort","budget","kid-friendly"],
+    ingredients:[
+      { name:"penne",           qty:"1 lb (450 g)" },
+      { name:"canned tomatoes", qty:"1 (28 oz) can crushed" },
+      { name:"garlic",          qty:"6 cloves, minced" },
+      { name:"onion",           qty:"1 medium yellow, finely diced" },
+      { name:"heavy cream",     qty:"1 cup" },
+      { name:"parmesan",        qty:"3/4 cup grated, divided" },
+      { name:"basil",           qty:"1/4 cup fresh, torn" },
+      { name:"olive oil",       qty:"3 Tbsp" },
+      { name:"salt",            qty:"1 1/2 tsp + 2 Tbsp for pasta water" }
+    ],
+    directions:[
+      "Bring 4 quarts of water to a rolling boil with 2 Tbsp salt. Cook the penne 1 minute less than the package directions (typically 9–10 min). Reserve 1 cup of pasta water before draining.",
+      "Meanwhile, heat olive oil in a 12-inch skillet over medium heat. Add the diced onion and cook 5–6 minutes until translucent. Add the minced garlic and cook 30 seconds until fragrant.",
+      "Pour in the crushed tomatoes and 1 tsp salt. Reduce heat to medium-low and simmer uncovered for 12 minutes, stirring occasionally, until slightly thickened.",
+      "Stir in the heavy cream and 1/2 cup parmesan. Simmer 2 more minutes until the sauce coats the back of a spoon.",
+      "Add the drained pasta directly to the sauce with 1/4 cup pasta water. Toss vigorously over medium heat for 1 minute until the sauce clings to every piece. Loosen with more pasta water if needed.",
+      "Off the heat, fold in the basil and remaining 1/4 cup parmesan. Serve immediately."
+    ],
+    nutrition:{calories:520,protein:17,carbs:68,fat:20} },
+
+  { id:"lemon-herb-salmon", name:"Lemon Herb Salmon",
+    description:"Pan-seared salmon with a bright lemon-butter sauce and fresh dill. Restaurant plating, weekday effort.",
+    emoji:"🐟", gradient:"ocean", prepTime:5, cookTime:12, servings:2, difficulty:"Easy", mealType:"dinner",
+    tags:["high-protein","quick","low-carb","gluten-free"],
+    ingredients:[
+      { name:"salmon",    qty:"2 (6 oz) skin-on fillets" },
+      { name:"lemon",     qty:"1 (juice + 1 tsp zest)" },
+      { name:"butter",    qty:"3 Tbsp unsalted" },
+      { name:"dill",      qty:"2 Tbsp fresh, chopped" },
+      { name:"garlic",    qty:"3 cloves, minced" },
+      { name:"olive oil", qty:"2 Tbsp" },
+      { name:"salt",      qty:"1 tsp kosher" },
+      { name:"pepper",    qty:"1/2 tsp freshly ground" }
+    ],
+    directions:[
+      "Pat the salmon fillets completely dry with paper towels. Season both sides with the salt and pepper. Let sit at room temperature for 10 minutes (this prevents the skin from curling).",
+      "Heat olive oil in a 10-inch stainless steel skillet over medium-high heat until shimmering (about 375°F).",
+      "Place the fillets skin-side down and press gently with a spatula for 30 seconds. Cook undisturbed for 4–5 minutes until the skin is crispy and releases easily.",
+      "Flip carefully and cook 2–3 more minutes until the internal temperature reaches 125°F (medium) or 130°F (medium-well).",
+      "Reduce heat to low. Add the butter, minced garlic, lemon juice, and zest to the pan. Tilt the pan and spoon the foaming butter over the salmon for 30 seconds.",
+      "Garnish with the chopped dill and serve immediately with the pan sauce poured on top."
+    ],
+    nutrition:{calories:410,protein:34,carbs:3,fat:28} },
+
+  { id:"veggie-stir-fry", name:"Ginger Veggie Stir-Fry",
+    description:"Crisp-tender vegetables glossed in a sesame-ginger sauce. Faster than takeout and twice as fresh.",
+    emoji:"🥦", gradient:"sage", prepTime:10, cookTime:8, servings:3, difficulty:"Easy", mealType:"dinner",
+    tags:["vegetarian","vegan","quick","budget"],
+    ingredients:[
+      { name:"broccoli",    qty:"1 large head (about 4 cups florets)" },
+      { name:"bell pepper", qty:"2 (1 red + 1 yellow), sliced" },
+      { name:"carrot",      qty:"2 medium, julienned" },
+      { name:"garlic",      qty:"5 cloves, minced" },
+      { name:"ginger",      qty:"2 Tbsp fresh, grated" },
+      { name:"soy sauce",   qty:"1/4 cup low-sodium" },
+      { name:"sesame oil",  qty:"2 Tbsp toasted" },
+      { name:"rice",        qty:"1 1/2 cups jasmine" },
+      { name:"honey",       qty:"2 Tbsp" }
+    ],
+    directions:[
+      "Rinse the rice until the water runs clear, then combine with 2 1/4 cups water in a small saucepan. Bring to a boil, cover, reduce heat to low, and cook 18 minutes. Rest off the heat 5 minutes, then fluff with a fork.",
+      "Whisk the soy sauce, honey, sesame oil, and grated ginger in a small bowl to make the sauce.",
+      "Heat a 14-inch wok or large skillet over high heat until smoking. Add 2 Tbsp neutral oil (canola or peanut).",
+      "Add the broccoli florets and stir-fry for 2 minutes. Add the sliced peppers and carrots; stir-fry 3 more minutes until crisp-tender.",
+      "Add the minced garlic and stir-fry 30 seconds (don't let it brown).",
+      "Pour the sauce around the edge of the wok, then toss vigorously for 1 minute until everything is glossy and coated. Serve over rice immediately."
+    ],
+    nutrition:{calories:320,protein:9,carbs:58,fat:7} },
+
+  { id:"avocado-toast-egg", name:"Smashed Avocado Toast",
+    description:"Crusty sourdough, smashed avocado with chili flakes, and a runny soft-boiled egg. Five minutes of joy.",
+    emoji:"🥑", gradient:"meadow", prepTime:3, cookTime:7, servings:1, difficulty:"Easy", mealType:"breakfast",
+    tags:["vegetarian","quick","high-protein","budget"],
+    ingredients:[
+      { name:"bread",        qty:"1 thick slice sourdough" },
+      { name:"avocado",      qty:"1 ripe Hass" },
+      { name:"eggs",         qty:"1 large" },
+      { name:"lemon",        qty:"1/2 (juice only)" },
+      { name:"chili flakes", qty:"1/4 tsp red pepper" },
+      { name:"salt",         qty:"1/4 tsp flaky sea" },
+      { name:"olive oil",    qty:"1 tsp finishing" }
+    ],
+    directions:[
+      "Bring a small pot of water to a rolling boil. Lower the egg in gently with a slotted spoon and boil for exactly 6 minutes 30 seconds for a jammy yolk.",
+      "Immediately transfer the egg to an ice bath for 2 minutes to stop the cooking, then peel.",
+      "While the egg cooks, toast the bread until deeply golden, about 3–4 minutes in a toaster.",
+      "Halve and pit the avocado. Scoop into a bowl, add the lemon juice and 1/8 tsp salt. Mash with a fork to your preferred texture (I like it chunky).",
+      "Spread the avocado generously on the toast. Halve the soft-boiled egg lengthwise and arrange cut-side up on top.",
+      "Drizzle with olive oil, sprinkle with chili flakes and remaining flaky salt."
+    ],
+    nutrition:{calories:380,protein:14,carbs:32,fat:22} },
+
+  { id:"chickpea-curry", name:"Coconut Chickpea Curry",
+    description:"Pantry-friendly curry built on warm spices, coconut milk, and chickpeas. Cozy, vegan, and ready in 25 minutes.",
+    emoji:"🍛", gradient:"saffron", prepTime:5, cookTime:25, servings:4, difficulty:"Easy", mealType:"dinner",
+    tags:["vegan","vegetarian","budget","comfort","one-pot"],
+    ingredients:[
+      { name:"chickpeas",    qty:"2 (15 oz) cans, drained & rinsed" },
+      { name:"coconut milk", qty:"1 (14 oz) can full-fat" },
+      { name:"onion",        qty:"1 large yellow, diced" },
+      { name:"garlic",       qty:"5 cloves, minced" },
+      { name:"ginger",       qty:"2 Tbsp fresh, grated" },
+      { name:"tomatoes",     qty:"1 (14 oz) can diced" },
+      { name:"curry powder", qty:"2 Tbsp mild or hot" },
+      { name:"rice",         qty:"1 1/2 cups basmati" },
+      { name:"spinach",      qty:"4 cups baby spinach" },
+      { name:"salt",         qty:"1 tsp kosher" }
+    ],
+    directions:[
+      "Cook the basmati rice: rinse 3 times, combine with 2 1/4 cups water in a small pot, bring to a boil, cover and reduce to low for 15 minutes. Rest off the heat 5 minutes.",
+      "Meanwhile, heat 2 Tbsp coconut oil (or olive oil) in a 4-quart Dutch oven over medium heat. Add the diced onion and cook 6–7 minutes until soft and translucent.",
+      "Add the minced garlic and grated ginger; cook 1 minute until fragrant.",
+      "Stir in the curry powder and toast for 30 seconds, stirring constantly, until very fragrant.",
+      "Pour in the diced tomatoes and break them up with a spoon. Simmer 5 minutes until thickened.",
+      "Add the coconut milk, drained chickpeas, and salt. Bring to a gentle simmer; cook uncovered 12 minutes to thicken slightly.",
+      "Stir in the spinach in batches until just wilted, about 1 minute. Taste and adjust salt. Serve over rice."
+    ],
+    nutrition:{calories:470,protein:14,carbs:62,fat:19} },
+
+  { id:"caesar-salad", name:"Crispy Chicken Caesar",
+    description:"Big-leaf romaine, crunchy croutons, parmesan shards, and pan-crisped chicken in a punchy lemon-anchovy dressing.",
+    emoji:"🥗", gradient:"cream", prepTime:10, cookTime:18, servings:2, difficulty:"Medium", mealType:"lunch",
+    tags:["high-protein","comfort"],
+    ingredients:[
+      { name:"chicken breast", qty:"2 boneless, skinless (6 oz each)" },
+      { name:"romaine",        qty:"1 large head, chopped" },
+      { name:"parmesan",       qty:"1/2 cup grated + extra to shave" },
+      { name:"bread",          qty:"2 thick slices sourdough" },
+      { name:"lemon",          qty:"1 (juice only, ~3 Tbsp)" },
+      { name:"garlic",         qty:"3 cloves, grated" },
+      { name:"olive oil",      qty:"5 Tbsp, divided" },
+      { name:"mayo",           qty:"1/3 cup" },
+      { name:"anchovy",        qty:"3 fillets, minced (or 1 tsp paste)" }
+    ],
+    directions:[
+      "Preheat oven to 400°F. Cube the bread into 3/4-inch pieces, toss with 2 Tbsp olive oil and 1/4 tsp salt, and spread on a baking sheet. Bake 8–10 minutes until golden and crisp. Cool.",
+      "Place the chicken between plastic wrap and pound to an even 1/2-inch thickness. Season both sides with 1/2 tsp salt and 1/2 tsp pepper.",
+      "Heat 3 Tbsp olive oil in a 10-inch skillet over medium-high heat until shimmering. Cook the chicken 4–5 minutes per side until the internal temperature hits 165°F. Rest 5 minutes, then slice against the grain.",
+      "Whisk the mayo, lemon juice, grated garlic, minced anchovies, and 1/2 cup parmesan in a large bowl until smooth. Season with 1/4 tsp pepper.",
+      "Add the chopped romaine and toss to coat evenly. Plate, top with sliced chicken, scatter croutons, and finish with shaved parmesan."
+    ],
+    nutrition:{calories:580,protein:42,carbs:22,fat:36} },
+
+  { id:"shakshuka", name:"Sunday Shakshuka",
+    description:"Eggs poached in a bubbling, smoky tomato-pepper sauce. Crusty bread is non-negotiable.",
+    emoji:"🍅", gradient:"tomato", prepTime:5, cookTime:25, servings:3, difficulty:"Easy", mealType:"breakfast",
+    tags:["vegetarian","comfort","one-pot","high-protein","low-carb"],
+    ingredients:[
+      { name:"eggs",            qty:"6 large" },
+      { name:"canned tomatoes", qty:"1 (28 oz) can whole peeled, hand-crushed" },
+      { name:"bell pepper",     qty:"2 red, sliced" },
+      { name:"onion",           qty:"1 large yellow, sliced" },
+      { name:"garlic",          qty:"5 cloves, minced" },
+      { name:"paprika",         qty:"1 1/2 Tbsp sweet" },
+      { name:"cumin",           qty:"1 tsp ground" },
+      { name:"feta",            qty:"1/2 cup crumbled" },
+      { name:"parsley",         qty:"1/4 cup, chopped" },
+      { name:"olive oil",       qty:"3 Tbsp" }
+    ],
+    directions:[
+      "Heat olive oil in a 12-inch oven-safe skillet over medium heat.",
+      "Add the sliced peppers and onions. Cook 8–10 minutes, stirring occasionally, until very soft and starting to caramelize.",
+      "Add the minced garlic, paprika, cumin, 1 tsp salt, and 1/2 tsp pepper. Stir for 30 seconds until fragrant.",
+      "Pour in the hand-crushed tomatoes with all their juices. Reduce heat to medium-low and simmer uncovered for 10–12 minutes until thickened to a chunky sauce.",
+      "Use the back of a spoon to make 6 wells in the sauce. Crack one egg into each well.",
+      "Cover and cook over low heat for 6–8 minutes until the whites are set but the yolks are still runny. (Cook 2 more minutes for firmer yolks.)",
+      "Remove from heat. Scatter the feta and parsley over the top and serve directly from the pan with crusty bread."
+    ],
+    nutrition:{calories:290,protein:16,carbs:18,fat:18} },
+
+  { id:"beef-tacos", name:"Weeknight Beef Tacos",
+    description:"Spiced ground beef in warm tortillas with crunchy cabbage, lime, and a creamy chipotle drizzle.",
+    emoji:"🌮", gradient:"ember", prepTime:10, cookTime:15, servings:4, difficulty:"Easy", mealType:"dinner",
+    tags:["high-protein","kid-friendly","comfort"],
+    ingredients:[
+      { name:"ground beef", qty:"1 1/2 lb (80/20)" },
+      { name:"tortillas",   qty:"8 small flour (6-inch)" },
+      { name:"onion",       qty:"1 medium yellow, diced" },
+      { name:"garlic",      qty:"4 cloves, minced" },
+      { name:"cumin",       qty:"1 1/2 Tbsp ground" },
+      { name:"paprika",     qty:"1 1/2 Tbsp sweet" },
+      { name:"cabbage",     qty:"3 cups red, shredded" },
+      { name:"lime",        qty:"2 (1 juiced, 1 wedged)" },
+      { name:"sour cream",  qty:"1/2 cup" },
+      { name:"cilantro",    qty:"1/4 cup, chopped" }
+    ],
+    directions:[
+      "Heat a 12-inch skillet over medium-high heat. Add the ground beef and diced onion. Cook 6–7 minutes, breaking up the meat with a wooden spoon, until browned. Drain off excess fat (leave about 1 Tbsp).",
+      "Stir in the minced garlic, cumin, paprika, 1 tsp salt, and 1/2 cup water. Reduce heat to low and simmer 5 minutes until the liquid is mostly reduced and clinging to the meat.",
+      "Meanwhile, char the tortillas directly over a gas flame (or in a dry cast-iron skillet over high heat) for 10–15 seconds per side until lightly blackened. Wrap in a clean kitchen towel to keep warm.",
+      "Toss the shredded cabbage with the juice of 1 lime and 1/4 tsp salt in a bowl.",
+      "Whisk the sour cream with 2 Tbsp water until pourable.",
+      "Build tacos: tortilla, beef, slaw, drizzle of crema, cilantro, lime wedge."
+    ],
+    nutrition:{calories:460,protein:28,carbs:32,fat:24} },
+
+  { id:"mushroom-risotto", name:"Wild Mushroom Risotto",
+    description:"Creamy arborio coaxed slowly with white wine, parmesan, and earthy mushrooms. A meditative classic.",
+    emoji:"🍄", gradient:"cocoa", prepTime:10, cookTime:35, servings:4, difficulty:"Medium", mealType:"dinner",
+    tags:["vegetarian","comfort"],
+    ingredients:[
+      { name:"arborio rice",     qty:"1 1/2 cups" },
+      { name:"mushrooms",        qty:"1 lb mixed (cremini + shiitake), sliced" },
+      { name:"onion",            qty:"1 medium yellow, finely diced" },
+      { name:"garlic",           qty:"4 cloves, minced" },
+      { name:"white wine",       qty:"1/2 cup dry (Pinot Grigio)" },
+      { name:"vegetable broth",  qty:"5 cups, hot" },
+      { name:"parmesan",         qty:"3/4 cup grated" },
+      { name:"butter",           qty:"4 Tbsp unsalted, divided" },
+      { name:"olive oil",        qty:"3 Tbsp, divided" },
+      { name:"thyme",            qty:"2 tsp fresh leaves" }
+    ],
+    directions:[
+      "Heat the broth in a small saucepan over low heat and keep at a bare simmer (this is critical — cold broth slows cooking).",
+      "In a 12-inch heavy-bottomed skillet, heat 2 Tbsp olive oil over medium-high heat. Add the mushrooms in a single layer and don't stir for 4 minutes. Toss and cook 4 more minutes until deeply golden. Season with 1/2 tsp salt and transfer to a plate.",
+      "In the same pan, melt 2 Tbsp butter with 1 Tbsp olive oil over medium heat. Add the diced onion and cook 5 minutes until translucent. Add the minced garlic and cook 1 minute more.",
+      "Add the arborio rice and toast for 2 minutes, stirring constantly, until the edges become translucent.",
+      "Pour in the white wine and stir until fully absorbed, about 1 minute.",
+      "Begin adding the hot broth one ladle (about 3/4 cup) at a time, stirring constantly until each addition is mostly absorbed before adding more. Continue for 18–22 minutes until the rice is creamy and al dente.",
+      "Off the heat, stir in the cooked mushrooms, parmesan, remaining 2 Tbsp butter, fresh thyme, and 1/2 tsp salt + 1/2 tsp pepper. Cover and rest 2 minutes.",
+      "Serve immediately with extra parmesan grated on top."
+    ],
+    nutrition:{calories:510,protein:14,carbs:70,fat:17} },
+
+  { id:"berry-overnight-oats", name:"Berry Almond Overnight Oats",
+    description:"Stir it tonight, eat it tomorrow. Creamy oats with berries, almond butter, and a hint of vanilla.",
+    emoji:"🫐", gradient:"berry", prepTime:5, cookTime:0, servings:1, difficulty:"Easy", mealType:"breakfast",
+    tags:["vegetarian","vegan","quick","budget","kid-friendly"],
+    ingredients:[
+      { name:"oats",          qty:"1/2 cup rolled (not instant)" },
+      { name:"milk",          qty:"3/4 cup (any kind)" },
+      { name:"berries",       qty:"1/2 cup mixed (blueberries + raspberries)" },
+      { name:"almond butter", qty:"2 Tbsp" },
+      { name:"honey",         qty:"1 Tbsp (or maple syrup)" },
+      { name:"chia seeds",    qty:"1 Tbsp" },
+      { name:"vanilla",       qty:"1/2 tsp extract" }
+    ],
+    directions:[
+      "In a 12 oz mason jar, combine the rolled oats, milk, chia seeds, vanilla, and honey. Stir thoroughly with a spoon for 15 seconds.",
+      "Seal the jar and refrigerate for at least 6 hours, ideally overnight (keeps well up to 3 days).",
+      "Just before eating, top with the mixed berries and a generous spoonful of almond butter. Stir to combine, or eat in pretty layers."
+    ],
+    nutrition:{calories:410,protein:14,carbs:56,fat:14} },
+
+  { id:"thai-basil-chicken", name:"Thai Basil Chicken",
+    description:"Punchy, herby, fast. Ground chicken stir-fried with chilies and a fistful of holy basil over jasmine rice.",
+    emoji:"🌿", gradient:"meadow", prepTime:8, cookTime:15, servings:3, difficulty:"Medium", mealType:"dinner",
+    tags:["high-protein","quick"],
+    ingredients:[
+      { name:"ground chicken", qty:"1 lb" },
+      { name:"basil",          qty:"1 1/2 cups Thai or Italian leaves" },
+      { name:"garlic",          qty:"6 cloves" },
+      { name:"chili",           qty:"4 Thai chilies (or 2 serranos)" },
+      { name:"soy sauce",       qty:"2 Tbsp" },
+      { name:"fish sauce",      qty:"1 Tbsp" },
+      { name:"sugar",           qty:"1 Tbsp brown" },
+      { name:"rice",            qty:"1 1/2 cups jasmine" },
+      { name:"eggs",            qty:"3 large (one per serving)" },
+      { name:"oil",             qty:"5 Tbsp neutral, divided" }
+    ],
+    directions:[
+      "Cook the jasmine rice: rinse 3 times, combine with 2 1/4 cups water, bring to a boil, cover, and cook on low for 15 minutes. Rest 5 minutes off heat.",
+      "In a mortar and pestle (or mini food processor), pound the garlic and chilies to a rough paste.",
+      "Heat 2 Tbsp oil in a 14-inch wok over high heat. Add the garlic-chili paste and stir-fry for 30 seconds until fragrant — do not let it brown.",
+      "Add the ground chicken. Break apart with a spatula and stir-fry 4–5 minutes until just cooked through and lightly browned in spots.",
+      "Splash in the soy sauce, fish sauce, and brown sugar. Toss to combine and let bubble 30 seconds.",
+      "Turn off the heat and immediately stir in the basil leaves; the residual heat will wilt them perfectly.",
+      "In a separate small skillet, heat 1 Tbsp oil per egg over medium-high heat. Crack each egg in and cook 2 minutes until the edges are crispy and the yolk is still runny.",
+      "Serve the chicken over the rice topped with a crispy fried egg."
+    ],
+    nutrition:{calories:530,protein:32,carbs:52,fat:20} },
+
+  { id:"lentil-soup", name:"Smoky Red Lentil Soup",
+    description:"Velvety, brothy, deeply spiced. The soup that pays you back tenfold for $4 of pantry staples.",
+    emoji:"🍲", gradient:"ember", prepTime:5, cookTime:35, servings:4, difficulty:"Easy", mealType:"lunch",
+    tags:["vegan","vegetarian","budget","comfort","one-pot","high-protein"],
+    ingredients:[
+      { name:"red lentils",      qty:"1 1/2 cups, rinsed" },
+      { name:"onion",            qty:"1 large yellow, diced" },
+      { name:"garlic",           qty:"5 cloves, minced" },
+      { name:"carrot",           qty:"2 medium, diced" },
+      { name:"tomatoes",         qty:"1 (14 oz) can diced" },
+      { name:"vegetable broth",  qty:"6 cups" },
+      { name:"cumin",            qty:"2 tsp ground" },
+      { name:"smoked paprika",   qty:"1 1/2 tsp" },
+      { name:"lemon",            qty:"1 (juiced)" },
+      { name:"olive oil",        qty:"3 Tbsp + extra to finish" }
+    ],
+    directions:[
+      "Heat olive oil in a 4-quart Dutch oven over medium heat. Add the diced onion and carrot; cook 6–7 minutes until softened.",
+      "Add the minced garlic, cumin, and smoked paprika. Stir for 1 minute until very fragrant.",
+      "Add the rinsed lentils, diced tomatoes, vegetable broth, 1 1/2 tsp salt, and 1/2 tsp pepper.",
+      "Bring to a boil, then reduce to low. Simmer uncovered for 25–30 minutes, stirring occasionally, until the lentils are completely soft and starting to break down.",
+      "Use an immersion blender to partially purée the soup (about half), keeping plenty of texture. Or transfer 2 cups to a blender, blend smooth, and stir back in.",
+      "Off the heat, stir in the lemon juice. Taste and adjust salt. Drizzle each bowl with extra olive oil before serving."
+    ],
+    nutrition:{calories:320,protein:18,carbs:50,fat:6} },
+
+  { id:"blueberry-pancakes", name:"Buttermilk Blueberry Pancakes",
+    description:"Tall, fluffy stacks studded with blueberries that burst into the batter. Saturday in food form.",
+    emoji:"🥞", gradient:"berry", prepTime:8, cookTime:20, servings:3, difficulty:"Easy", mealType:"breakfast",
+    tags:["vegetarian","kid-friendly","comfort"],
+    ingredients:[
+      { name:"flour",         qty:"2 cups all-purpose" },
+      { name:"buttermilk",    qty:"2 cups" },
+      { name:"eggs",          qty:"2 large" },
+      { name:"sugar",         qty:"3 Tbsp granulated" },
+      { name:"baking powder", qty:"2 tsp" },
+      { name:"butter",        qty:"4 Tbsp melted + extra for pan" },
+      { name:"blueberries",   qty:"1 1/2 cups fresh" },
+      { name:"vanilla",       qty:"1 tsp extract" },
+      { name:"salt",          qty:"1/2 tsp + 1 tsp baking soda" }
+    ],
+    directions:[
+      "Preheat the oven to 200°F (to keep finished pancakes warm). Line a baking sheet with a wire rack.",
+      "In a large bowl, whisk together the flour, sugar, baking powder, 1 tsp baking soda, and salt.",
+      "In a separate bowl, whisk the buttermilk, eggs, melted butter (cooled slightly), and vanilla.",
+      "Pour the wet ingredients into the dry and stir with a spatula just until combined — lumps are fine and overmixing makes tough pancakes. Let the batter rest 10 minutes.",
+      "Heat a nonstick griddle or skillet over medium-low heat (about 325°F). Add 1 tsp butter and swirl to coat.",
+      "Ladle 1/3 cup batter per pancake and immediately scatter 8–10 blueberries on each.",
+      "Cook 2–3 minutes until the edges look set and bubbles pop on the surface. Flip and cook 1–2 more minutes until golden brown.",
+      "Transfer to the warm oven on the wire rack while you finish the rest of the batch."
+    ],
+    nutrition:{calories:420,protein:11,carbs:64,fat:13} },
+
+  { id:"greek-bowl", name:"Mediterranean Quinoa Bowl",
+    description:"Lemony quinoa, juicy tomatoes, cucumbers, briny olives, and creamy hummus. Lunch that travels well.",
+    emoji:"🫒", gradient:"ocean", prepTime:15, cookTime:18, servings:2, difficulty:"Easy", mealType:"lunch",
+    tags:["vegetarian","high-protein","budget","low-carb"],
+    ingredients:[
+      { name:"quinoa",     qty:"1 cup, rinsed" },
+      { name:"cucumber",   qty:"1 large English, diced" },
+      { name:"tomatoes",   qty:"1 cup cherry, halved" },
+      { name:"olives",     qty:"1/2 cup kalamata, pitted" },
+      { name:"feta",       qty:"1/2 cup crumbled" },
+      { name:"lemon",      qty:"1 (juice + 1 tsp zest)" },
+      { name:"olive oil",  qty:"1/4 cup extra-virgin" },
+      { name:"hummus",     qty:"1/2 cup" },
+      { name:"parsley",    qty:"1/4 cup, chopped" },
+      { name:"red onion",  qty:"1/2 small, finely diced" }
+    ],
+    directions:[
+      "Combine the rinsed quinoa with 2 cups water and 1/2 tsp salt in a small saucepan. Bring to a boil, cover, reduce heat to low, and simmer 12–15 minutes until the water is absorbed. Rest covered 5 minutes, then fluff with a fork. Cool to room temp.",
+      "In a large bowl, combine the diced cucumber, halved cherry tomatoes, olives, crumbled feta, and diced red onion.",
+      "Whisk the lemon juice, lemon zest, olive oil, 1/2 tsp salt, and 1/2 tsp pepper in a small bowl.",
+      "Drizzle the dressing over the salad and toss gently.",
+      "Divide the cooled quinoa between 2 bowls. Top each with the salad mixture, a generous 1/4 cup hummus, and a shower of parsley."
+    ],
+    nutrition:{calories:480,protein:18,carbs:56,fat:22} },
+
+  { id:"miso-ramen", name:"Cheater's Miso Ramen",
+    description:"Twenty-minute miso ramen with a soft egg, charred scallions, and umami broth that punches above its weight.",
+    emoji:"🍜", gradient:"cocoa", prepTime:5, cookTime:20, servings:2, difficulty:"Medium", mealType:"dinner",
+    tags:["comfort","quick","one-pot"],
+    ingredients:[
+      { name:"ramen noodles", qty:"2 servings (about 6 oz dried)" },
+      { name:"miso paste",    qty:"3 Tbsp white or red" },
+      { name:"chicken broth", qty:"5 cups, low-sodium" },
+      { name:"garlic",        qty:"4 cloves, minced" },
+      { name:"ginger",        qty:"1 Tbsp fresh, grated" },
+      { name:"soy sauce",     qty:"2 Tbsp" },
+      { name:"scallions",     qty:"4, sliced (white + green parts separated)" },
+      { name:"eggs",          qty:"2 large" },
+      { name:"sesame oil",    qty:"1 Tbsp toasted" },
+      { name:"spinach",       qty:"2 cups baby spinach" }
+    ],
+    directions:[
+      "Bring a small pot of water to a rolling boil. Lower the eggs gently and boil for exactly 6 minutes 30 seconds for jammy yolks. Transfer to an ice bath, peel, and halve lengthwise.",
+      "Heat the sesame oil in a 4-quart pot over medium heat. Add the minced garlic, grated ginger, and white parts of the scallions. Cook 1 minute until very fragrant.",
+      "Pour in the chicken broth and soy sauce. Bring to a gentle simmer.",
+      "In a small bowl, whisk the miso paste with 1/2 cup of the hot broth until smooth. Pour back into the pot and remove from heat — DO NOT boil after adding miso (it loses flavor and goes grainy).",
+      "Cook the ramen noodles in a separate pot of boiling water per the package directions (usually 3–4 min). Drain.",
+      "Divide the noodles between 2 deep bowls. Pour the broth over and stir in the spinach (it'll wilt instantly). Top each bowl with a halved egg cut-side up and the green scallions."
+    ],
+    nutrition:{calories:510,protein:24,carbs:62,fat:18} },
+
+  { id:"stuffed-peppers", name:"Stuffed Bell Peppers",
+    description:"Sweet roasted peppers cradling spiced beef, rice, and melty cheese. Comfort that looks like dinner-party food.",
+    emoji:"🌶️", gradient:"tomato", prepTime:15, cookTime:40, servings:4, difficulty:"Medium", mealType:"dinner",
+    tags:["high-protein","comfort","kid-friendly"],
+    ingredients:[
+      { name:"bell pepper",  qty:"4 large (any color)" },
+      { name:"ground beef",  qty:"1 lb (80/20)" },
+      { name:"rice",         qty:"1 1/2 cups cooked white" },
+      { name:"onion",        qty:"1 medium yellow, diced" },
+      { name:"garlic",       qty:"4 cloves, minced" },
+      { name:"tomato sauce", qty:"1 (15 oz) can, divided" },
+      { name:"mozzarella",   qty:"1 1/2 cups shredded" },
+      { name:"oregano",      qty:"1 1/2 tsp dried" },
+      { name:"olive oil",    qty:"3 Tbsp, divided" },
+      { name:"salt",         qty:"1 1/2 tsp + 1/2 tsp pepper" }
+    ],
+    directions:[
+      "Preheat oven to 400°F. Halve the bell peppers lengthwise through the stems and remove the seeds and ribs. Brush all sides with 1 Tbsp olive oil and arrange cut-side up in a 9×13-inch baking dish.",
+      "Roast the peppers for 15 minutes while you prepare the filling.",
+      "Heat 2 Tbsp olive oil in a 12-inch skillet over medium-high heat. Add the diced onion and cook 4 minutes. Add the ground beef and minced garlic; brown for 6–7 minutes, breaking it up with a wooden spoon.",
+      "Drain off excess fat. Stir in the cooked rice, 1 cup tomato sauce, oregano, salt, and pepper. Cook 2 minutes to combine and heat through.",
+      "Remove the peppers from the oven. Spoon the filling into each half, mounding generously. Drizzle the remaining 1/2 cup tomato sauce over the tops and sprinkle with the shredded mozzarella.",
+      "Bake at 400°F for 18–20 minutes until the cheese is bubbly and lightly browned. Rest 5 minutes before serving."
+    ],
+    nutrition:{calories:470,protein:28,carbs:38,fat:22} },
+
+  { id:"banana-smoothie", name:"Peanut Butter Banana Smoothie",
+    description:"Thick, creamy, post-workout-approved. Banana, peanut butter, oats, and a hit of cinnamon.",
+    emoji:"🍌", gradient:"citrus", prepTime:5, cookTime:0, servings:1, difficulty:"Easy", mealType:"breakfast",
+    tags:["vegetarian","high-protein","quick","kid-friendly"],
+    ingredients:[
+      { name:"banana",        qty:"1 ripe (frozen for thicker smoothie)" },
+      { name:"milk",          qty:"1 cup (any kind)" },
+      { name:"peanut butter", qty:"2 Tbsp creamy" },
+      { name:"oats",          qty:"1/4 cup rolled" },
+      { name:"honey",         qty:"1 Tbsp" },
+      { name:"cinnamon",      qty:"1/4 tsp ground" },
+      { name:"ice",           qty:"1 cup cubes" }
+    ],
+    directions:[
+      "Add the banana, milk, peanut butter, oats, honey, and cinnamon to a high-powered blender in that order (liquids closest to the blade).",
+      "Add the ice cubes on top.",
+      "Blend on high for 45–60 seconds until completely smooth and thick. If too thick, add 2–3 Tbsp more milk and pulse.",
+      "Pour into a tall glass and serve immediately."
+    ],
+    nutrition:{calories:430,protein:18,carbs:60,fat:16} },
+
+  { id:"garlic-shrimp-pasta", name:"Lemon Garlic Shrimp Pasta",
+    description:"Plump shrimp tossed with linguine in a butter-lemon-garlic sauce. Twenty minutes from pantry to plate.",
+    emoji:"🍤", gradient:"citrus", prepTime:5, cookTime:18, servings:3, difficulty:"Easy", mealType:"dinner",
+    tags:["high-protein","quick"],
+    ingredients:[
+      { name:"linguine",     qty:"12 oz dried" },
+      { name:"shrimp",       qty:"1 lb large, peeled & deveined" },
+      { name:"butter",       qty:"4 Tbsp unsalted" },
+      { name:"garlic",       qty:"6 cloves, minced" },
+      { name:"lemon",        qty:"1 (juice + 1 tsp zest)" },
+      { name:"white wine",   qty:"1/2 cup dry (Pinot Grigio)" },
+      { name:"parsley",      qty:"1/4 cup fresh, chopped" },
+      { name:"chili flakes", qty:"1/2 tsp red pepper" },
+      { name:"olive oil",    qty:"3 Tbsp" },
+      { name:"parmesan",     qty:"1/2 cup grated + extra to finish" }
+    ],
+    directions:[
+      "Bring 4 quarts water to a rolling boil with 2 Tbsp salt. Cook the linguine 1 minute less than the package directions (about 8 min). Reserve 1 cup pasta water before draining.",
+      "Pat the shrimp completely dry and season with 1/2 tsp salt and 1/4 tsp pepper.",
+      "Heat olive oil in a 12-inch skillet over medium-high heat until shimmering. Add the shrimp in a single layer; cook 1 minute per side until just pink and curled. Transfer to a plate.",
+      "Reduce heat to medium. Add the butter and minced garlic; cook 30 seconds until fragrant. Add the chili flakes and white wine; simmer 2 minutes to reduce by half.",
+      "Add the lemon juice, zest, drained pasta, and 1/2 cup pasta water. Toss vigorously over medium heat for 1–2 minutes until silky.",
+      "Return the shrimp to the pan with the parsley and parmesan. Toss to coat. Loosen with more pasta water if needed.",
+      "Serve immediately with extra parmesan and lemon zest."
+    ],
+    nutrition:{calories:520,protein:32,carbs:58,fat:18} },
+
+  { id:"sweet-potato-buddha", name:"Roasted Sweet Potato Buddha Bowl",
+    description:"Caramelized sweet potatoes, crispy chickpeas, kale, and a creamy tahini drizzle. Health food with swagger.",
+    emoji:"🍠", gradient:"saffron", prepTime:10, cookTime:30, servings:2, difficulty:"Easy", mealType:"lunch",
+    tags:["vegan","vegetarian","high-protein","budget"],
+    ingredients:[
+      { name:"sweet potato", qty:"2 medium, 1-inch cubes" },
+      { name:"chickpeas",    qty:"1 (15 oz) can, drained & patted dry" },
+      { name:"kale",         qty:"4 cups lacinato, stemmed & chopped" },
+      { name:"quinoa",       qty:"3/4 cup, rinsed" },
+      { name:"tahini",       qty:"1/4 cup" },
+      { name:"lemon",        qty:"1 (juiced)" },
+      { name:"garlic",       qty:"2 cloves, grated" },
+      { name:"olive oil",    qty:"1/4 cup + 1 Tbsp" },
+      { name:"paprika",      qty:"1 1/2 tsp sweet" },
+      { name:"salt",         qty:"1 1/2 tsp, divided" }
+    ],
+    directions:[
+      "Preheat oven to 425°F. Line two baking sheets with parchment paper.",
+      "Toss the cubed sweet potatoes with 2 Tbsp olive oil, paprika, and 3/4 tsp salt on the first sheet. Spread in a single layer with space between cubes.",
+      "On the second sheet, toss the drained chickpeas with 1 Tbsp olive oil and 1/2 tsp salt.",
+      "Roast both sheets for 25–30 minutes total, flipping the sweet potatoes once at the 15-minute mark. Chickpeas should be golden and crispy.",
+      "Meanwhile, cook the quinoa with 1 1/2 cups water and 1/4 tsp salt: bring to a boil, cover, reduce to low for 12–15 min. Rest 5 min, then fluff.",
+      "Massage the chopped kale with 1 Tbsp lemon juice and 1/4 tsp salt for 1–2 minutes until tender.",
+      "Whisk the tahini, remaining lemon juice, grated garlic, and 3–4 Tbsp warm water until pourable and creamy.",
+      "Build bowls: quinoa base, kale, sweet potato, chickpeas. Drizzle generously with tahini sauce."
+    ],
+    nutrition:{calories:540,protein:18,carbs:78,fat:18} },
+
+  { id:"dark-chocolate-mousse", name:"5-Minute Dark Chocolate Mousse",
+    description:"Silky chocolate mousse with just a few ingredients and a flaky-salt finish. Dinner-party magic.",
+    emoji:"🍫", gradient:"eggplant", prepTime:10, cookTime:5, servings:4, difficulty:"Easy", mealType:"dessert",
+    tags:["vegetarian","quick","comfort"],
+    ingredients:[
+      { name:"dark chocolate", qty:"6 oz (70% cacao), chopped" },
+      { name:"heavy cream",    qty:"1 1/2 cups cold, divided" },
+      { name:"sugar",          qty:"2 Tbsp granulated" },
+      { name:"vanilla",        qty:"1 tsp extract" },
+      { name:"salt",           qty:"1/8 tsp flaky sea + extra to finish" }
+    ],
+    directions:[
+      "Set up a double boiler: bring 1 inch of water to a bare simmer in a small saucepan. Place a heatproof bowl on top so it sits above (not touching) the water.",
+      "Add the chopped dark chocolate and 1/2 cup heavy cream to the bowl. Stir gently with a spatula until completely smooth, about 3–4 minutes. Remove from heat and cool to room temperature, about 10 minutes.",
+      "In a separate large bowl, whip the remaining 1 cup cold cream with the sugar, vanilla, and salt using a hand or stand mixer on medium-high speed for 2–3 minutes until stiff peaks form.",
+      "Add 1/3 of the whipped cream to the cooled chocolate and stir vigorously to lighten — don't worry about deflating it.",
+      "Gently fold in the remaining whipped cream with a rubber spatula in 2 additions. Stop the moment no streaks remain — overworking will deflate it.",
+      "Spoon into 4 ramekins or small glasses. Refrigerate at least 1 hour, ideally 2–3 hours, until set.",
+      "Just before serving, sprinkle each with extra flaky sea salt."
+    ],
+    nutrition:{calories:360,protein:4,carbs:24,fat:28} }
+];
+
+/* Estimated grocery cost per serving — US prices, late-2025 estimates */
+const RECIPE_COSTS = {
+  "garlic-butter-chicken":  2.75,
+  "spinach-feta-omelette":  2.75,
+  "creamy-tomato-pasta":    2.25,
+  "lemon-herb-salmon":      8.50,
+  "veggie-stir-fry":        2.75,
+  "avocado-toast-egg":      2.75,
+  "chickpea-curry":         3.25,
+  "caesar-salad":           6.50,
+  "shakshuka":              3.75,
+  "beef-tacos":             3.50,
+  "mushroom-risotto":       3.50,
+  "berry-overnight-oats":   4.00,
+  "thai-basil-chicken":     4.00,
+  "lentil-soup":            2.25,
+  "blueberry-pancakes":     2.75,
+  "greek-bowl":             6.50,
+  "miso-ramen":             4.50,
+  "stuffed-peppers":        4.50,
+  "banana-smoothie":        1.50,
+  "garlic-shrimp-pasta":    4.50,
+  "sweet-potato-buddha":    5.00,
+  "dark-chocolate-mousse":  2.25
+};
+function costOf(recipe) { return recipe ? (RECIPE_COSTS[recipe.id] || 0) : 0; }
+function fmtMoney(n) { return `$${n.toFixed(2)}`; }
+
+/* ============ MATCHING ============ */
+const STOP_WORDS = new Set(["fresh","ripe","large","small","medium","whole","ground","chopped","diced","sliced","minced","raw","cooked","of","the","and","a","an"]);
+const SYNONYMS = {
+  scallion:["green onion","spring onion","scallions"], scallions:["green onion","spring onion","scallion"],
+  cilantro:["coriander"], coriander:["cilantro"],
+  shrimp:["prawn","prawns"], prawn:["shrimp"], prawns:["shrimp"],
+  arugula:["rocket"], zucchini:["courgette"], eggplant:["aubergine"],
+  capsicum:["bell pepper","pepper"], pepper:["bell pepper","capsicum"], "bell pepper":["pepper","capsicum"],
+  tomato:["tomatoes","canned tomatoes","tomato sauce"], tomatoes:["tomato","canned tomatoes","tomato sauce"],
+  egg:["eggs"], eggs:["egg"],
+  onion:["red onion","yellow onion","white onion"], "red onion":["onion"],
+  garlic:["garlic clove","garlic cloves"],
+  parmesan:["parmigiano","parm"], basil:["holy basil","thai basil"],
+  chili:["chilies","chile","chillies","chilli"],
+  rice:["jasmine rice","white rice","brown rice","arborio rice"],
+  pasta:["penne","linguine","spaghetti","fusilli","rigatoni"],
+  noodles:["ramen noodles","egg noodles"],
+  milk:["whole milk","almond milk","oat milk"],
+  cream:["heavy cream","double cream","whipping cream"], "heavy cream":["cream","whipping cream"],
+  butter:["unsalted butter"], bread:["sourdough","baguette","ciabatta","toast"],
+  flour:["all-purpose flour","ap flour"],
+  berries:["blueberries","raspberries","strawberries"], blueberries:["berries"],
+  cheese:["mozzarella","feta","parmesan","cheddar"],
+  oil:["olive oil","vegetable oil","neutral oil"], "olive oil":["oil"]
+};
+
+const normalize = (s) => s.toLowerCase().trim().replace(/[.,;:!?()/\\]/g," ").replace(/\s+/g," ");
+const meaningfulWords = (s) => normalize(s).split(" ").filter(w => w.length > 2 && !STOP_WORDS.has(w));
+
+function ingredientMatches(userInput, recipeItem) {
+  const a = normalize(userInput), b = normalize(recipeItem);
+  if (!a || !b) return false;
+  if (a === b) return true;
+  if (a.includes(b) || b.includes(a)) return true;
+  const aSyns = SYNONYMS[a] || [];
+  if (aSyns.some(s => s === b || b.includes(s) || s.includes(b))) return true;
+  const bSyns = SYNONYMS[b] || [];
+  if (bSyns.some(s => s === a || a.includes(s) || s.includes(a))) return true;
+  const aw = new Set(meaningfulWords(a)), bw = new Set(meaningfulWords(b));
+  for (const w of aw) if (bw.has(w)) return true;
+  return false;
+}
+
+function parseIngredientInput(raw) {
+  return raw.split(/[,\n]/).map(t => t.trim()).filter(t => t.length > 0);
+}
+
+/* ============ ALLERGENS ============ */
+const ALLERGENS = [
+  { id:"dairy",     label:"Dairy-free",     icon:"🥛" },
+  { id:"eggs",      label:"Egg-free",       icon:"🥚" },
+  { id:"gluten",    label:"Gluten-free",    icon:"🌾" },
+  { id:"peanuts",   label:"Peanut-free",    icon:"🥜" },
+  { id:"tree-nuts", label:"Tree nut-free",  icon:"🌰" },
+  { id:"shellfish", label:"Shellfish-free", icon:"🦐" },
+  { id:"fish",      label:"Fish-free",      icon:"🐠" },
+  { id:"soy",       label:"Soy-free",       icon:"🫘" },
+  { id:"sesame",    label:"Sesame-free",    icon:"🌱" }
+];
+
+const ING_ALLERGENS = {
+  "milk":["dairy"], "butter":["dairy"], "buttermilk":["dairy"],
+  "heavy cream":["dairy"], "cream":["dairy"], "sour cream":["dairy"],
+  "yogurt":["dairy"], "parmesan":["dairy"], "mozzarella":["dairy"],
+  "feta":["dairy"], "cheese":["dairy"],
+  "mayo":["eggs"], "eggs":["eggs"],
+  "flour":["gluten"], "bread":["gluten"], "tortillas":["gluten"],
+  "penne":["gluten"], "linguine":["gluten"], "ramen noodles":["gluten"],
+  "noodles":["gluten"], "pasta":["gluten"],
+  "soy sauce":["soy","gluten"], "miso paste":["soy"],
+  "fish sauce":["fish"], "anchovy":["fish"], "salmon":["fish"],
+  "shrimp":["shellfish"],
+  "peanut butter":["peanuts"],
+  "almond butter":["tree-nuts"],
+  "sesame oil":["sesame"], "tahini":["sesame"]
+};
+
+const SUBS = {
+  "milk":         { dairy:"oat milk" },
+  "butter":       { dairy:"vegan butter" },
+  "buttermilk":   { dairy:"oat milk + lemon" },
+  "heavy cream":  { dairy:"coconut cream" },
+  "cream":        { dairy:"coconut cream" },
+  "sour cream":   { dairy:"cashew cream" },
+  "yogurt":       { dairy:"coconut yogurt" },
+  "parmesan":     { dairy:"nutritional yeast" },
+  "mozzarella":   { dairy:"vegan mozzarella" },
+  "feta":         { dairy:"vegan feta" },
+  "cheese":       { dairy:"vegan cheese" },
+  "mayo":         { eggs:"vegan mayo" },
+  "eggs":         { eggs:"flax egg" },
+  "flour":        { gluten:"gluten-free flour" },
+  "bread":        { gluten:"gluten-free bread" },
+  "tortillas":    { gluten:"corn tortillas" },
+  "penne":        { gluten:"gluten-free penne" },
+  "linguine":     { gluten:"gluten-free linguine" },
+  "ramen noodles":{ gluten:"rice noodles" },
+  "noodles":      { gluten:"rice noodles" },
+  "pasta":        { gluten:"gluten-free pasta" },
+  "soy sauce":    { soy:"coconut aminos", gluten:"tamari" },
+  "miso paste":   { soy:"chickpea miso" },
+  "fish sauce":   { fish:"soy sauce", soy:"coconut aminos" },
+  "anchovy":      { fish:"capers" },
+  "salmon":       { fish:"firm tofu" },
+  "shrimp":       { shellfish:"chickpeas" },
+  "peanut butter":{ peanuts:"sunflower seed butter" },
+  "almond butter":{ "tree-nuts":"sunflower seed butter" },
+  "sesame oil":   { sesame:"toasted walnut oil" },
+  "tahini":       { sesame:"sunflower seed butter" }
+};
+
+function getSubstitution(ingredient, allergens) {
+  if (!allergens || allergens.length === 0) return null;
+  const norm = normalize(ingredient);
+  let key = null;
+  if (ING_ALLERGENS[norm]) {
+    key = norm;
+  } else {
+    for (const k of Object.keys(ING_ALLERGENS)) {
+      if (norm === k || norm.includes(k)) { key = k; break; }
+    }
+  }
+  if (!key) return null;
+  const ingAllergens = ING_ALLERGENS[key];
+  const active = ingAllergens.find(a => allergens.includes(a));
+  if (!active) return null;
+  const sub = SUBS[key] && SUBS[key][active];
+  if (!sub) return { allergen: active, substitute: null };
+  return { allergen: active, substitute: sub };
+}
+
+function effectiveRecipe(recipe, allergens) {
+  if (!allergens || allergens.length === 0) {
+    const effectiveIngredients = recipe.ingredients.map(ing => ({ name: ing.name, qty: ing.qty }));
+    return { effectiveIngredients, substitutions: [], unsubstitutable: false };
+  }
+  const substitutions = [];
+  let unsubstitutable = false;
+  const effectiveIngredients = recipe.ingredients.map(ing => {
+    const sub = getSubstitution(ing.name, allergens);
+    if (!sub) return { name: ing.name, qty: ing.qty };
+    if (sub.substitute === null) { unsubstitutable = true; return { name: ing.name, qty: ing.qty }; }
+    substitutions.push({ original: ing.name, substitute: sub.substitute, allergen: sub.allergen });
+    return { name: sub.substitute, qty: ing.qty, originalName: ing.name };
+  });
+  return { effectiveIngredients, substitutions, unsubstitutable };
+}
+
+function matchRecipes(userIngredients, recipes, options = {}) {
+  const { filters, allergens = [] } = options;
+  const filtered = recipes.filter(r => {
+    if (!filters) return true;
+    if (filters.vegetarian && !r.tags.includes("vegetarian") && !r.tags.includes("vegan")) return false;
+    if (filters.highProtein && !r.tags.includes("high-protein")) return false;
+    if (filters.quick) {
+      const total = r.prepTime + r.cookTime;
+      if (total > 30 && !r.tags.includes("quick")) return false;
+    }
+    if (filters.budget && !r.tags.includes("budget")) return false;
+    if (filters.lowCarb && !r.tags.includes("low-carb")) return false;
+    if (filters.mealType !== "all" && r.mealType !== filters.mealType) return false;
+    return true;
+  });
+
+  const augmented = filtered
+    .map(recipe => ({ recipe, eff: effectiveRecipe(recipe, allergens) }))
+    .filter(({ eff }) => !eff.unsubstitutable);
+
+  if (userIngredients.length === 0) {
+    return augmented.map(({ recipe, eff }) => ({
+      recipe, matched:[], missing: eff.effectiveIngredients.map(i => i.name),
+      substitutions: eff.substitutions, effectiveIngredients: eff.effectiveIngredients,
+      matchScore:0, matchPercent:0
+    }));
+  }
+
+  const scored = augmented.map(({ recipe, eff }) => {
+    const matched = [], missing = [];
+    for (const ing of eff.effectiveIngredients) {
+      if (userIngredients.some(ui => ingredientMatches(ui, ing.name))) matched.push(ing.name);
+      else missing.push(ing.name);
+    }
+    const total = eff.effectiveIngredients.length;
+    const matchPercent = total === 0 ? 0 : Math.round((matched.length / total) * 100);
+    const matchScore = matched.length * 10 + matchPercent / 5 - missing.length * 0.5;
+    return { recipe, matched, missing, substitutions: eff.substitutions, effectiveIngredients: eff.effectiveIngredients, matchScore, matchPercent };
+  });
+
+  return scored.filter(s => s.matched.length > 0).sort((a, b) => {
+    if (b.matched.length !== a.matched.length) return b.matched.length - a.matched.length;
+    if (b.matchPercent !== a.matchPercent) return b.matchPercent - a.matchPercent;
+    return a.missing.length - b.missing.length;
+  });
+}
+
+/* ============ COMPONENTS ============ */
+const GRADIENT_CLASS = {
+  tomato:"gradient-tomato", sage:"gradient-sage", saffron:"gradient-saffron", berry:"gradient-berry",
+  cream:"gradient-cream", ocean:"gradient-ocean", cocoa:"gradient-cocoa", citrus:"gradient-citrus",
+  eggplant:"gradient-eggplant", meadow:"gradient-meadow"
+};
+const DAYS = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const QUICK_ADDS = ["eggs","rice","tomatoes","garlic","onion","chicken"];
+const SUGGESTIONS = ["eggs","rice","tomatoes","spinach","garlic","chicken"];
+const TOGGLES = [
+  {key:"vegetarian", label:"Vegetarian", icon:"🌱"},
+  {key:"highProtein", label:"High protein", icon:"💪"},
+  {key:"quick", label:"Under 30 min", icon:"⚡"},
+  {key:"budget", label:"Budget", icon:"💸"},
+  {key:"lowCarb", label:"Low carb", icon:"🥬"}
+];
+const MEAL_TYPES = [
+  {value:"all", label:"All"},
+  {value:"breakfast", label:"Breakfast"},
+  {value:"lunch", label:"Lunch"},
+  {value:"dinner", label:"Dinner"},
+  {value:"dessert", label:"Dessert"}
+];
+
+function Header({ onOpenToday, todayPercent, onOpenPlanner, plannerCount }) {
+  return (
+    <header className="sticky top-0 z-30 glass border-b border-ink/[0.06]">
+      <div className="mx-auto max-w-7xl px-5 sm:px-8 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <motion.div initial={{rotate:-8,scale:0.9,opacity:0}} animate={{rotate:0,scale:1,opacity:1}}
+            transition={{type:"spring",stiffness:200,damping:14}}
+            className="grid place-items-center h-10 w-10 rounded-2xl bg-gradient-to-br from-ember-400 to-ember-600 shadow-soft text-white text-xl">🍳</motion.div>
+          <div className="leading-tight">
+            <p className="font-display text-xl sm:text-2xl font-semibold tracking-tight">Pantry</p>
+            <p className="text-xs text-ink-muted -mt-0.5">Cook with what you have</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-2">
+          <button onClick={onOpenToday} className="inline-flex items-center gap-2 rounded-full px-3.5 sm:px-4 py-2 bg-sage-100 hover:bg-sage-200 text-sage-800 transition-colors shadow-soft">
+            <span className="text-sm font-medium">Today</span>
+            <span className="grid place-items-center min-w-[2.4rem] h-6 px-1.5 rounded-full bg-sage-600 text-white text-[11px] font-semibold tabular-nums">{todayPercent}%</span>
+          </button>
+          <button onClick={onOpenPlanner} className="group relative inline-flex items-center gap-2 rounded-full px-3.5 sm:px-4 py-2 bg-ink text-cream-50 hover:bg-ink-soft transition-colors shadow-soft">
+            <span className="text-sm font-medium hidden sm:inline">Meal plan</span>
+            <span className="text-sm font-medium sm:hidden">Plan</span>
+            <span className="grid place-items-center min-w-[1.5rem] h-6 px-1.5 rounded-full bg-cream-50 text-ink text-xs font-semibold">{plannerCount}</span>
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function IngredientChip({ label, onRemove }) {
+  return (
+    <motion.span layout initial={{opacity:0,scale:0.8,y:6}} animate={{opacity:1,scale:1,y:0}}
+      exit={{opacity:0,scale:0.8,y:-4}} transition={{type:"spring",stiffness:360,damping:22}}
+      className="group inline-flex items-center gap-1.5 rounded-full bg-sage-100 text-sage-800 pl-3 pr-1.5 py-1 text-sm font-medium shadow-soft">
+      <span>{label}</span>
+      <button onClick={onRemove} aria-label={`Remove ${label}`}
+        className="grid place-items-center h-5 w-5 rounded-full bg-sage-200/60 hover:bg-sage-300 text-sage-800 transition-colors">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+        </svg>
+      </button>
+    </motion.span>
+  );
+}
+
+function IngredientInput({ ingredients, onAdd, onRemove, onClear }) {
+  const [value, setValue] = useState("");
+  const inputRef = useRef(null);
+  const commit = () => {
+    const parts = parseIngredientInput(value);
+    if (parts.length === 0) return;
+    onAdd(parts);
+    setValue("");
+    inputRef.current && inputRef.current.focus();
+  };
+  const handleKeyDown = (e) => {
+    if (e.key === "Enter") { e.preventDefault(); commit(); }
+    else if (e.key === "Backspace" && value === "" && ingredients.length > 0) {
+      onRemove(ingredients[ingredients.length - 1]);
+    }
+  };
+  return (
+    <div className="relative">
+      <div onClick={() => inputRef.current && inputRef.current.focus()}
+        className="cursor-text rounded-3xl border border-ink/[0.07] bg-cream-50/90 backdrop-blur p-3 sm:p-4 shadow-card hover:shadow-card-hover transition-shadow">
+        <div className="flex flex-wrap items-center gap-2">
+          <AnimatePresence initial={false}>
+            {ingredients.map(item => <IngredientChip key={item} label={item} onRemove={() => onRemove(item)} />)}
+          </AnimatePresence>
+          <input ref={inputRef} type="text" value={value} onChange={e => setValue(e.target.value)} onKeyDown={handleKeyDown}
+            placeholder={ingredients.length === 0 ? "chicken, spinach, rice, garlic…" : "Add another ingredient…"}
+            className="flex-1 min-w-[12ch] bg-transparent outline-none px-2 py-1.5 text-base placeholder:text-ink-muted/70" />
+          <div className="flex items-center gap-2 ml-auto">
+            {ingredients.length > 0 && (
+              <button onClick={onClear} className="text-xs text-ink-muted hover:text-ink underline-offset-4 hover:underline px-2 py-1">Clear</button>
+            )}
+            <motion.button whileTap={{scale:0.96}} onClick={commit} disabled={value.trim().length === 0}
+              className="rounded-full bg-ember-500 hover:bg-ember-600 disabled:bg-ink/10 disabled:text-ink-muted disabled:cursor-not-allowed text-white px-4 py-2 text-sm font-medium transition-colors shadow-soft">Add</motion.button>
+          </div>
+        </div>
+      </div>
+      {ingredients.length === 0 && (
+        <motion.div initial={{opacity:0,y:6}} animate={{opacity:1,y:0}} transition={{delay:0.15}}
+          className="mt-3 flex flex-wrap items-center gap-2">
+          <span className="text-xs text-ink-muted mr-1">Try:</span>
+          {QUICK_ADDS.map(q => (
+            <button key={q} onClick={() => onAdd([q])}
+              className="text-xs rounded-full border border-ink/10 bg-cream-50 hover:bg-cream-100 hover:border-ink/20 px-3 py-1 transition-colors">+ {q}</button>
+          ))}
+        </motion.div>
+      )}
+    </div>
+  );
+}
+
+function FilterBar({ filters, onChange, resultCount }) {
+  const toggle = (key) => onChange({ ...filters, [key]: !filters[key] });
+  const setMeal = (m) => onChange({ ...filters, mealType: m });
+  const activeCount = TOGGLES.filter(t => filters[t.key]).length + (filters.mealType !== "all" ? 1 : 0);
+  return (
+    <div className="space-y-3">
+      <div className="flex items-end justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-xs uppercase tracking-wider text-ink-muted font-medium">Filters</span>
+          {activeCount > 0 && (
+            <button onClick={() => onChange({vegetarian:false,highProtein:false,quick:false,budget:false,lowCarb:false,mealType:"all"})}
+              className="text-xs text-ember-600 hover:text-ember-700 underline-offset-4 hover:underline">Reset {activeCount}</button>
+          )}
+        </div>
+        <p className="text-xs text-ink-muted">{resultCount} {resultCount === 1 ? "recipe" : "recipes"}</p>
+      </div>
+      <div className="flex flex-wrap gap-2">
+        {TOGGLES.map(t => {
+          const active = filters[t.key];
+          return (
+            <motion.button key={t.key} whileTap={{scale:0.96}} onClick={() => toggle(t.key)}
+              className={`relative inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-sm font-medium border transition-all ${active ? "bg-ink text-cream-50 border-ink shadow-soft" : "bg-cream-50/80 text-ink-soft border-ink/10 hover:border-ink/20"}`}>
+              <span aria-hidden>{t.icon}</span>
+              <span>{t.label}</span>
+            </motion.button>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-1 rounded-full bg-ink/[0.04] p-1 w-fit">
+        {MEAL_TYPES.map(m => {
+          const active = filters.mealType === m.value;
+          return (
+            <button key={m.value} onClick={() => setMeal(m.value)}
+              className={`relative px-3.5 py-1.5 text-sm font-medium rounded-full transition-colors ${active ? "text-ink" : "text-ink-muted hover:text-ink"}`}>
+              {active && (<motion.span layoutId="meal-pill" className="absolute inset-0 bg-cream-50 rounded-full shadow-soft" transition={{type:"spring",stiffness:400,damping:30}}/>)}
+              <span className="relative">{m.label}</span>
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function AllergyBar({ allergens, onChange }) {
+  const toggle = (id) =>
+    onChange(allergens.includes(id) ? allergens.filter(a => a !== id) : [...allergens, id]);
+  return (
+    <div className="space-y-2 pt-3 border-t border-ink/[0.05]">
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <span className="text-xs uppercase tracking-wider text-ink-muted font-medium">Allergies & substitutions</span>
+          {allergens.length === 0 && (
+            <span className="text-[11px] text-ink-muted/70 hidden sm:inline">— we'll swap ingredients automatically</span>
+          )}
+        </div>
+        {allergens.length > 0 && (
+          <button onClick={() => onChange([])}
+            className="text-xs text-ember-600 hover:text-ember-700 underline-offset-4 hover:underline">
+            Clear {allergens.length}
+          </button>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {ALLERGENS.map(a => {
+          const active = allergens.includes(a.id);
+          return (
+            <motion.button key={a.id} whileTap={{scale:0.96}} onClick={() => toggle(a.id)}
+              className={`relative inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium border transition-all ${active ? "bg-sage-500 text-white border-sage-500 shadow-soft" : "bg-cream-50/80 text-ink-soft border-ink/10 hover:border-ink/20"}`}>
+              <span aria-hidden>{a.icon}</span>
+              <span>{a.label}</span>
+            </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function RecipeCard({ match, onView, index, hasIngredients }) {
+  const { recipe, matched, missing, matchPercent, substitutions = [] } = match;
+  const totalTime = recipe.prepTime + recipe.cookTime;
+  return (
+    <motion.article layout initial={{opacity:0,y:20}} animate={{opacity:1,y:0}}
+      transition={{duration:0.35,delay:Math.min(index*0.04,0.4),ease:[0.22,1,0.36,1]}}
+      whileHover={{y:-4}}
+      className="group flex flex-col rounded-3xl bg-cream-50 border border-ink/[0.05] shadow-card hover:shadow-card-hover overflow-hidden transition-shadow">
+      <button onClick={onView} className={`relative h-44 sm:h-48 ${GRADIENT_CLASS[recipe.gradient]} text-left overflow-hidden`}>
+        <div className="absolute inset-0" style={{background:"radial-gradient(ellipse at top right, rgba(255,255,255,0.35), transparent 60%)"}}/>
+        <motion.span initial={{scale:0.85,rotate:-6}} animate={{scale:1,rotate:0}}
+          transition={{type:"spring",stiffness:200,damping:15,delay:0.1}}
+          className="absolute right-5 bottom-4 text-6xl drop-shadow-lg select-none" aria-hidden>{recipe.emoji}</motion.span>
+        {hasIngredients && matchPercent > 0 && (
+          <div className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-cream-50/90 backdrop-blur px-2.5 py-1 text-[11px] font-semibold text-ink shadow-soft">
+            <span className="h-1.5 w-1.5 rounded-full bg-sage-500"/>{matchPercent}% match
+          </div>
+        )}
+        <div className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-ink/[0.85] text-cream-50 px-2.5 py-1 text-[11px] font-medium">
+          <span aria-hidden>⏱</span>{totalTime} min
+        </div>
+      </button>
+      <div className="flex flex-col gap-3 p-5">
+        <div>
+          <h3 className="font-display text-xl leading-tight font-semibold text-ink">{recipe.name}</h3>
+          <p className="mt-1 text-sm text-ink-muted line-clamp-2">{recipe.description}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="inline-flex items-center gap-1 rounded-full bg-ink/[0.04] text-ink-soft px-2.5 py-1"><span aria-hidden>🔥</span>{recipe.difficulty}</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-ink/[0.04] text-ink-soft px-2.5 py-1 capitalize">{recipe.mealType}</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-ink/[0.04] text-ink-soft px-2.5 py-1">{recipe.servings} servings</span>
+          <span className="inline-flex items-center gap-1 rounded-full bg-sage-50 text-sage-800 border border-sage-100/70 px-2.5 py-1 tabular-nums font-medium">≈ {fmtMoney(costOf(recipe))}</span>
+          {substitutions.length > 0 && (
+            <span className="inline-flex items-center gap-1 rounded-full bg-sage-100 text-sage-800 px-2.5 py-1 font-medium">
+              <span aria-hidden>↺</span>{substitutions.length} {substitutions.length === 1 ? "swap" : "swaps"}
+            </span>
+          )}
+        </div>
+        {hasIngredients && (
+          <div className="space-y-1.5 pt-1">
+            {matched.length > 0 && (
+              <p className="text-xs text-sage-700"><span className="font-semibold">You have:</span> <span className="text-ink-soft">{matched.join(", ")}</span></p>
+            )}
+            {missing.length > 0 && (
+              <p className="text-xs text-ember-700"><span className="font-semibold">You need:</span> <span className="text-ink-soft">{missing.slice(0,4).join(", ")}{missing.length > 4 ? ` +${missing.length-4} more` : ""}</span></p>
+            )}
+          </div>
+        )}
+        <button onClick={onView} className="mt-1 w-full rounded-2xl bg-ink hover:bg-ink-soft text-cream-50 font-medium py-2.5 text-sm transition-colors">View recipe</button>
+      </div>
+    </motion.article>
+  );
+}
+
+function Stat({ label, value, icon, compact }) {
+  return (
+    <div className={`rounded-2xl bg-cream-100/70 border border-ink/[0.04] p-3 ${compact ? "text-center" : ""}`}>
+      <p className="text-[11px] uppercase tracking-wider text-ink-muted font-medium">{icon ? `${icon} ${label}` : label}</p>
+      <p className="mt-0.5 font-display text-lg font-semibold text-ink">{value}</p>
+    </div>
+  );
+}
+
+function RecipeModalContent({ recipe, matched, missing, substitutions = [], effectiveIngredients, onClose, onAddToDay, onLog }) {
+  const totalTime = recipe.prepTime + recipe.cookTime;
+  const ingList = effectiveIngredients && effectiveIngredients.length > 0
+    ? effectiveIngredients
+    : recipe.ingredients.map(i => ({ name: i.name, qty: i.qty }));
+  return (
+    <>
+      <div className={`relative h-48 sm:h-64 ${GRADIENT_CLASS[recipe.gradient]}`}>
+        <div className="absolute inset-0" style={{background:"radial-gradient(ellipse at top right, rgba(255,255,255,0.4), transparent 60%)"}}/>
+        <button onClick={onClose} aria-label="Close"
+          className="absolute top-4 right-4 grid place-items-center h-9 w-9 rounded-full bg-cream-50/[0.85] backdrop-blur hover:bg-cream-50 text-ink shadow-soft transition-colors">
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+          </svg>
+        </button>
+        <div className="absolute bottom-5 left-6 right-6 flex items-end justify-between gap-4">
+          <div className="text-cream-50 max-w-xl">
+            <p className="text-xs uppercase tracking-wider opacity-80">{recipe.mealType} · {recipe.difficulty}</p>
+            <h2 className="font-display text-3xl sm:text-4xl font-semibold mt-1 leading-tight drop-shadow-sm">{recipe.name}</h2>
+          </div>
+          <span className="text-7xl sm:text-8xl drop-shadow-lg select-none" aria-hidden>{recipe.emoji}</span>
+        </div>
+      </div>
+      <div className="p-6 sm:p-8 space-y-7">
+        <p className="text-ink-soft leading-relaxed">{recipe.description}</p>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
+          <Stat label="Total time" value={`${totalTime} min`} icon="⏱"/>
+          <Stat label="Prep" value={`${recipe.prepTime} min`} icon="🔪"/>
+          <Stat label="Cook" value={`${recipe.cookTime} min`} icon="🔥"/>
+          <Stat label="Servings" value={`${recipe.servings}`} icon="🍽"/>
+          <Stat label="Per serving" value={fmtMoney(costOf(recipe))} icon="💰"/>
+        </div>
+        {(matched.length > 0 || missing.length > 0) && (
+          <div className="grid sm:grid-cols-2 gap-3">
+            {matched.length > 0 && (
+              <div className="rounded-2xl bg-sage-50 border border-sage-100 p-4">
+                <p className="text-xs uppercase tracking-wider text-sage-700 font-semibold">You have {matched.length}</p>
+                <p className="mt-1 text-sm text-sage-800">{matched.join(", ")}</p>
+              </div>
+            )}
+            {missing.length > 0 && (
+              <div className="rounded-2xl bg-ember-50 border border-ember-100 p-4">
+                <p className="text-xs uppercase tracking-wider text-ember-700 font-semibold">Pick up {missing.length}</p>
+                <p className="mt-1 text-sm text-ember-700">{missing.join(", ")}</p>
+              </div>
+            )}
+          </div>
+        )}
+        {substitutions.length > 0 && (
+          <div className="rounded-2xl bg-sage-50 border border-sage-100 p-4">
+            <p className="text-xs uppercase tracking-wider text-sage-700 font-semibold">
+              Substitutions ({substitutions.length})
+            </p>
+            <ul className="mt-2 space-y-1">
+              {substitutions.map(s => (
+                <li key={s.original} className="text-sm text-sage-800 flex flex-wrap items-center gap-1.5">
+                  <span className="line-through opacity-60 capitalize">{s.original}</span>
+                  <span aria-hidden>→</span>
+                  <span className="font-semibold capitalize">{s.substitute}</span>
+                  <span className="text-[11px] text-sage-700/80 rounded-full bg-sage-100 px-2 py-0.5 capitalize">{s.allergen.replace(/-/g, " ")}-free</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        <section>
+          <h3 className="font-display text-xl font-semibold mb-3">Ingredients</h3>
+          <ul className="grid sm:grid-cols-2 gap-x-6 gap-y-2.5">
+            {ingList.map((ing, idx) => {
+              const have = matched.includes(ing.name);
+              return (
+                <li key={`${ing.name}-${idx}`} className={`flex items-start gap-2.5 text-sm py-1 ${have ? "text-ink" : "text-ink-soft"}`}>
+                  <span className={`mt-0.5 grid place-items-center h-5 w-5 rounded-full border shrink-0 ${have ? "bg-sage-500 border-sage-500 text-cream-50" : "bg-cream-50 border-ink/15"}`} aria-hidden>
+                    {have && (
+                      <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                        <path d="M2 5.5l2 2 4-5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+                      </svg>
+                    )}
+                  </span>
+                  <div className="leading-snug min-w-0">
+                    <span className="font-medium tabular-nums">{ing.qty}</span>
+                    <span className="text-ink-muted"> · </span>
+                    <span className="capitalize">{ing.name}</span>
+                    {ing.originalName && (
+                      <span className="block text-[11px] text-sage-700 mt-0.5">instead of {ing.originalName}</span>
+                    )}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <section>
+          <h3 className="font-display text-xl font-semibold mb-3">Directions</h3>
+          <ol className="space-y-3">
+            {recipe.directions.map((step, idx) => (
+              <li key={idx} className="flex gap-3">
+                <span className="grid place-items-center shrink-0 h-7 w-7 rounded-full bg-ink text-cream-50 text-xs font-semibold">{idx+1}</span>
+                <p className="text-ink-soft leading-relaxed pt-0.5">{step}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+        <section>
+          <h3 className="font-display text-xl font-semibold mb-3">Per serving</h3>
+          <div className="grid grid-cols-4 gap-3">
+            <Stat label="Calories" value={`${recipe.nutrition.calories}`} compact/>
+            <Stat label="Protein" value={`${recipe.nutrition.protein}g`} compact/>
+            <Stat label="Carbs" value={`${recipe.nutrition.carbs}g`} compact/>
+            <Stat label="Fat" value={`${recipe.nutrition.fat}g`} compact/>
+          </div>
+        </section>
+        <section className="rounded-3xl bg-ink text-cream-50 p-5 sm:p-6 space-y-4">
+          <div>
+            <p className="text-xs uppercase tracking-wider opacity-70 font-semibold">Track or plan</p>
+            <p className="font-display text-lg mt-1">Did you eat it, or save it for later?</p>
+          </div>
+          <motion.button whileTap={{scale:0.97}} onClick={() => onLog(recipe)}
+            className="w-full rounded-2xl bg-sage-500 hover:bg-sage-600 text-white font-medium py-3 transition-colors flex items-center justify-center gap-2">
+            <span aria-hidden className="text-lg leading-none">＋</span>
+            Log 1 serving to today
+          </motion.button>
+          <div className="space-y-2 pt-1">
+            <p className="text-[11px] uppercase tracking-wider opacity-70 font-semibold">Cook this on…</p>
+            <div className="grid grid-cols-2 sm:grid-cols-7 gap-2">
+              {DAYS.map(d => (
+                <motion.button key={d} whileTap={{scale:0.95}} onClick={() => onAddToDay(d, recipe)}
+                  className="rounded-2xl bg-cream-50/10 hover:bg-cream-50/20 border border-cream-50/15 px-3 py-2.5 text-sm font-medium transition-colors">
+                  {d.slice(0,3)}
+                </motion.button>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+    </>
+  );
+}
+
+function RecipeModal({ recipe, matched = [], missing = [], substitutions = [], effectiveIngredients, onClose, onAddToDay, onLog }) {
+  useEffect(() => {
+    if (!recipe) return;
+    const handler = (e) => { if (e.key === "Escape") onClose(); };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handler);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", handler); };
+  }, [recipe, onClose]);
+  return (
+    <AnimatePresence>
+      {recipe && (
+        <motion.div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6"
+          initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:0.2}}>
+          <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink/50 backdrop-blur-sm"/>
+          <motion.div initial={{y:40,opacity:0,scale:0.98}} animate={{y:0,opacity:1,scale:1}}
+            exit={{y:30,opacity:0,scale:0.98}} transition={{type:"spring",stiffness:260,damping:28}}
+            className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto scrollbar-thin rounded-t-3xl sm:rounded-3xl bg-cream-50 shadow-2xl">
+            <RecipeModalContent recipe={recipe} matched={matched} missing={missing} substitutions={substitutions} effectiveIngredients={effectiveIngredients} onClose={onClose} onAddToDay={onAddToDay} onLog={onLog}/>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function DaySection({ day, recipes, onRemove, onOpenRecipe }) {
+  return (
+    <section>
+      <div className="flex items-center justify-between mb-2">
+        <h3 className="font-display text-base font-semibold tracking-tight">{day}</h3>
+        <span className="text-xs text-ink-muted">{recipes.length === 0 ? "—" : `${recipes.length} ${recipes.length === 1 ? "meal" : "meals"}`}</span>
+      </div>
+      <div className="space-y-2">
+        <AnimatePresence initial={false}>
+          {recipes.map(r => (
+            <motion.div key={r.id} layout initial={{opacity:0,y:8,scale:0.98}} animate={{opacity:1,y:0,scale:1}}
+              exit={{opacity:0,x:20,scale:0.95}} transition={{type:"spring",stiffness:380,damping:30}}
+              className="flex items-center gap-3 rounded-2xl bg-cream-50 border border-ink/[0.06] hover:border-ink/15 shadow-soft p-2.5 pr-3">
+              <button onClick={() => onOpenRecipe(r)} className={`relative shrink-0 h-12 w-12 rounded-xl ${GRADIENT_CLASS[r.gradient]} grid place-items-center text-xl overflow-hidden`}>
+                <span className="drop-shadow-sm">{r.emoji}</span>
+              </button>
+              <button onClick={() => onOpenRecipe(r)} className="flex-1 text-left min-w-0">
+                <p className="text-sm font-semibold truncate">{r.name}</p>
+                <p className="text-xs text-ink-muted tabular-nums">{r.prepTime + r.cookTime} min · {r.difficulty} · {fmtMoney(costOf(r))}</p>
+              </button>
+              <button onClick={() => onRemove(r.id)} aria-label={`Remove ${r.name}`}
+                className="grid place-items-center h-7 w-7 rounded-full bg-ink/[0.04] hover:bg-ember-100 hover:text-ember-700 text-ink-muted transition-colors">
+                <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+                  <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+                </svg>
+              </button>
+            </motion.div>
+          ))}
+        </AnimatePresence>
+        {recipes.length === 0 && (
+          <div className="rounded-2xl border border-dashed border-ink/10 bg-cream-50/40 px-4 py-3 text-xs text-ink-muted">
+            Nothing planned. Open a recipe and tap {day.slice(0,3)}.
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function MealPlanner({ open, plan, onClose, onRemove, onClear, onOpenRecipe }) {
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, onClose]);
+  const total = DAYS.reduce((sum, d) => sum + plan[d].length, 0);
+  const weeklyCost = DAYS.reduce((sum, d) => sum + plan[d].reduce((s, r) => s + costOf(r), 0), 0);
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-40 flex justify-end" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:0.2}}>
+          <button aria-label="Close planner" onClick={onClose} className="absolute inset-0 bg-ink/40 backdrop-blur-sm"/>
+          <motion.aside initial={{x:"100%"}} animate={{x:0}} exit={{x:"100%"}} transition={{type:"spring",stiffness:280,damping:32}}
+            className="relative w-full sm:max-w-md h-full bg-cream-50 shadow-2xl flex flex-col">
+            <div className="flex items-center justify-between p-5 border-b border-ink/[0.06]">
+              <div>
+                <p className="text-xs uppercase tracking-wider text-ink-muted font-semibold">This week</p>
+                <h2 className="font-display text-2xl font-semibold mt-0.5">Meal plan</h2>
+                {total > 0 && (
+                  <p className="text-xs text-ink-muted mt-1 tabular-nums">
+                    Est. {fmtMoney(weeklyCost)} · {total} {total === 1 ? "meal" : "meals"}
+                  </p>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {total > 0 && (
+                  <button onClick={onClear} className="text-xs text-ember-600 hover:text-ember-700 underline-offset-4 hover:underline">Clear all</button>
+                )}
+                <button onClick={onClose} aria-label="Close" className="grid place-items-center h-9 w-9 rounded-full bg-ink/[0.04] hover:bg-ink/10 transition-colors">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+            <div className="flex-1 overflow-y-auto scrollbar-thin p-5 space-y-4">
+              {total === 0 && (
+                <div className="text-center py-12 px-4">
+                  <div className="mx-auto h-16 w-16 grid place-items-center rounded-full bg-gradient-to-br from-sage-100 to-sage-200 text-3xl mb-4" aria-hidden>📅</div>
+                  <h3 className="font-display text-xl font-semibold">Plan your week</h3>
+                  <p className="text-sm text-ink-muted mt-1.5 max-w-xs mx-auto">Open any recipe and pick a day. Your plan saves automatically.</p>
+                </div>
+              )}
+              {DAYS.map(day => (
+                <DaySection key={day} day={day} recipes={plan[day]} onRemove={(id) => onRemove(day, id)} onOpenRecipe={onOpenRecipe}/>
+              ))}
+            </div>
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function EmptyState({ variant, onSuggestion }) {
+  if (variant === "no-ingredients") {
+    return (
+      <motion.div initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:0.4}}
+        className="rounded-4xl border border-dashed border-ink/15 bg-cream-50/60 p-10 sm:p-14 text-center">
+        <motion.div initial={{scale:0.8,rotate:-10}} animate={{scale:1,rotate:0}}
+          transition={{type:"spring",stiffness:200,damping:14,delay:0.1}}
+          className="mx-auto h-20 w-20 grid place-items-center rounded-full bg-gradient-to-br from-ember-100 to-ember-200 text-4xl mb-5" aria-hidden>🍅</motion.div>
+        <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink">What's in your kitchen?</h2>
+        <p className="mt-2 text-ink-muted max-w-md mx-auto">Type a few ingredients above and we'll match them to recipes worth cooking. Even three or four is enough to get going.</p>
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <span className="text-xs text-ink-muted mr-1">Try:</span>
+          {SUGGESTIONS.map(s => (
+            <button key={s} onClick={() => onSuggestion && onSuggestion(s)}
+              className="text-sm rounded-full border border-ink/10 bg-cream-50 hover:bg-sage-50 hover:border-sage-200 px-3.5 py-1.5 transition-colors">+ {s}</button>
+          ))}
+        </div>
+      </motion.div>
+    );
+  }
+  return (
+    <motion.div initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:0.4}}
+      className="rounded-4xl border border-dashed border-ink/15 bg-cream-50/60 p-10 sm:p-14 text-center">
+      <div className="mx-auto h-20 w-20 grid place-items-center rounded-full bg-gradient-to-br from-cream-100 to-cream-200 text-4xl mb-5" aria-hidden>🥄</div>
+      <h2 className="font-display text-2xl sm:text-3xl font-semibold text-ink">No matches yet</h2>
+      <p className="mt-2 text-ink-muted max-w-md mx-auto">Try adding a staple like rice, eggs, or pasta — or loosen the filters to see what else turns up.</p>
+    </motion.div>
+  );
+}
+
+function RecipeGrid({ matches, onView, hasIngredients }) {
+  return (
+    <div className="grid gap-5 sm:gap-6 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+      <AnimatePresence mode="popLayout">
+        {matches.map((m, idx) => (
+          <RecipeCard key={m.recipe.id} match={m} index={idx} hasIngredients={hasIngredients} onView={() => onView(m.recipe.id)}/>
+        ))}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function Toast({ message }) {
+  return (
+    <AnimatePresence>
+      {message && (
+        <motion.div initial={{opacity:0,y:30,scale:0.95}} animate={{opacity:1,y:0,scale:1}}
+          exit={{opacity:0,y:20,scale:0.95}} transition={{type:"spring",stiffness:350,damping:26}}
+          className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[60] rounded-full bg-ink text-cream-50 text-sm font-medium px-5 py-2.5 shadow-2xl">{message}</motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+const STORAGE_KEY = "pantry:v1";
+const EMPTY_PLAN = { Monday:[], Tuesday:[], Wednesday:[], Thursday:[], Friday:[], Saturday:[], Sunday:[] };
+const DEFAULT_FILTERS = { vegetarian:false, highProtein:false, quick:false, budget:false, lowCarb:false, mealType:"all" };
+const DEFAULT_GOALS = { calories: 2000, protein: 100, carbs: 250, fat: 70 };
+
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+}
+
+function GoalInput({ label, unit, value, onChange }) {
+  return (
+    <label className="block">
+      <span className="text-[10px] uppercase tracking-wider text-ink-muted font-medium">{label}</span>
+      <div className="mt-1 flex items-center rounded-xl bg-cream-50 border border-ink/10 focus-within:border-ink/30 transition-colors">
+        <input type="number" min="0" step={label === "Calories" ? 50 : 5} value={value}
+          onChange={e => onChange(e.target.value === "" ? 0 : Number(e.target.value))}
+          className="flex-1 min-w-0 bg-transparent outline-none px-2.5 py-1.5 text-sm font-semibold tabular-nums"/>
+        {unit && <span className="text-[11px] text-ink-muted px-2">{unit}</span>}
+      </div>
+    </label>
+  );
+}
+
+function ProgressBar({ label, consumed, goal, color, unit }) {
+  const pct = goal > 0 ? Math.min((consumed / goal) * 100, 100) : 0;
+  const consumedRound = Math.round(consumed);
+  const overshot = consumed > goal && goal > 0;
+  const remaining = Math.max(goal - consumedRound, 0);
+  return (
+    <div>
+      <div className="flex items-baseline justify-between mb-1.5">
+        <p className="text-sm font-semibold">{label}</p>
+        <p className="text-xs tabular-nums">
+          <span className={overshot ? "text-ember-700 font-semibold" : "text-ink"}>{consumedRound}{unit}</span>
+          <span className="text-ink-muted"> / {goal}{unit}</span>
+        </p>
+      </div>
+      <div className="h-2 rounded-full bg-ink/[0.06] overflow-hidden">
+        <motion.div className={`h-full rounded-full ${overshot ? 'bg-ember-500' : color}`}
+          initial={{ width: 0 }}
+          animate={{ width: `${pct}%` }}
+          transition={{type:"spring", stiffness:120, damping:20}}/>
+      </div>
+      <p className="text-[11px] text-ink-muted mt-1 tabular-nums">
+        {goal === 0 ? "Set a goal to track" : (overshot ? `+${consumedRound-goal}${unit} over goal` : `${remaining}${unit} left`)}
+      </p>
+    </div>
+  );
+}
+
+function LogEntry({ entry, onAdjust, onRemove, onOpen }) {
+  const r = entry.recipe;
+  const m = entry.servings;
+  const cal = Math.round(r.nutrition.calories * m);
+  const protein = Math.round(r.nutrition.protein * m);
+  return (
+    <motion.div layout initial={{opacity:0,y:8,scale:0.98}} animate={{opacity:1,y:0,scale:1}}
+      exit={{opacity:0,x:20,scale:0.95}} transition={{type:"spring",stiffness:380,damping:30}}
+      className="flex items-center gap-2.5 rounded-2xl bg-cream-50 border border-ink/[0.06] hover:border-ink/15 shadow-soft p-2.5">
+      <button onClick={onOpen} className={`shrink-0 h-12 w-12 rounded-xl ${GRADIENT_CLASS[r.gradient]} grid place-items-center text-xl overflow-hidden`}>
+        <span className="drop-shadow-sm">{r.emoji}</span>
+      </button>
+      <button onClick={onOpen} className="flex-1 text-left min-w-0">
+        <p className="text-sm font-semibold truncate">{r.name}</p>
+        <p className="text-[11px] text-ink-muted tabular-nums">{cal} cal · {protein}g protein · {fmtMoney(costOf(r) * m)}</p>
+      </button>
+      <div className="flex items-center gap-0.5 rounded-full bg-ink/[0.04] px-1 py-0.5">
+        <button onClick={() => onAdjust(-0.5)} className="grid place-items-center h-6 w-6 rounded-full hover:bg-cream-50 text-ink-muted hover:text-ink transition-colors" aria-label="Decrease serving">
+          <svg width="10" height="2" viewBox="0 0 10 2"><path d="M0 1h10" stroke="currentColor" strokeWidth="1.6"/></svg>
+        </button>
+        <span className="text-[11px] font-semibold tabular-nums w-7 text-center">{m}×</span>
+        <button onClick={() => onAdjust(0.5)} className="grid place-items-center h-6 w-6 rounded-full hover:bg-cream-50 text-ink-muted hover:text-ink transition-colors" aria-label="Increase serving">
+          <svg width="10" height="10" viewBox="0 0 10 10"><path d="M5 0v10M0 5h10" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/></svg>
+        </button>
+      </div>
+      <button onClick={onRemove} aria-label="Remove" className="grid place-items-center h-7 w-7 rounded-full bg-ink/[0.04] hover:bg-ember-100 hover:text-ember-700 text-ink-muted transition-colors">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="none">
+          <path d="M1.5 1.5l7 7M8.5 1.5l-7 7" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+        </svg>
+      </button>
+    </motion.div>
+  );
+}
+
+function TodayPanel({ open, onClose, goals, onGoalsChange, log, onAdjust, onRemove, onClear, onOpenRecipe }) {
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(goals);
+  useEffect(() => { setDraft(goals); }, [goals]);
+  useEffect(() => {
+    if (!open) return;
+    const handler = (e) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [open, onClose]);
+
+  const today = new Date();
+  const dateLabel = today.toLocaleDateString('en-US', { weekday:'long', month:'long', day:'numeric' });
+
+  const entries = log.map((e, idx) => {
+    const recipe = RECIPES.find(r => r.id === e.recipeId);
+    return { ...e, recipe, idx };
+  }).filter(e => e.recipe);
+
+  const totals = entries.reduce((acc, e) => {
+    const m = e.servings;
+    acc.calories += e.recipe.nutrition.calories * m;
+    acc.protein  += e.recipe.nutrition.protein  * m;
+    acc.carbs    += e.recipe.nutrition.carbs    * m;
+    acc.fat      += e.recipe.nutrition.fat      * m;
+    return acc;
+  }, { calories:0, protein:0, carbs:0, fat:0 });
+
+  const stats = [
+    { key:"calories", label:"Calories", unit:"",  consumed:totals.calories, goal:goals.calories, color:"bg-ember-500" },
+    { key:"protein",  label:"Protein",  unit:"g", consumed:totals.protein,  goal:goals.protein,  color:"bg-sage-500" },
+    { key:"carbs",    label:"Carbs",    unit:"g", consumed:totals.carbs,    goal:goals.carbs,    color:"bg-amber-500" },
+    { key:"fat",      label:"Fat",      unit:"g", consumed:totals.fat,      goal:goals.fat,      color:"bg-rose-400" }
+  ];
+
+  const saveGoals = () => {
+    onGoalsChange({
+      calories: Math.max(0, Number(draft.calories) || 0),
+      protein:  Math.max(0, Number(draft.protein)  || 0),
+      carbs:    Math.max(0, Number(draft.carbs)    || 0),
+      fat:      Math.max(0, Number(draft.fat)      || 0)
+    });
+    setEditing(false);
+  };
+
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div className="fixed inset-0 z-40 flex justify-end" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} transition={{duration:0.2}}>
+          <button aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink/40 backdrop-blur-sm"/>
+          <motion.aside initial={{x:"100%"}} animate={{x:0}} exit={{x:"100%"}} transition={{type:"spring",stiffness:280,damping:32}}
+            className="relative w-full sm:max-w-md h-full bg-cream-50 shadow-2xl flex flex-col">
+            <div className="flex items-center justify-between p-5 border-b border-ink/[0.06]">
+              <div>
+                <p className="text-xs uppercase tracking-wider text-ink-muted font-semibold">{dateLabel}</p>
+                <h2 className="font-display text-2xl font-semibold mt-0.5">Today</h2>
+              </div>
+              <div className="flex items-center gap-2">
+                {entries.length > 0 && (
+                  <button onClick={onClear} className="text-xs text-ember-600 hover:text-ember-700 underline-offset-4 hover:underline">Clear day</button>
+                )}
+                <button onClick={onClose} aria-label="Close" className="grid place-items-center h-9 w-9 rounded-full bg-ink/[0.04] hover:bg-ink/10 transition-colors">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+                    <path d="M2 2l10 10M12 2L2 12" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-y-auto scrollbar-thin p-5 space-y-6">
+              <section className="space-y-3.5">
+                {stats.map(s => <ProgressBar key={s.key} {...s}/>)}
+                <div className="flex items-baseline justify-between pt-3 border-t border-ink/[0.05]">
+                  <span className="text-sm font-semibold flex items-center gap-1.5">
+                    <span aria-hidden>💰</span>
+                    Spent today
+                  </span>
+                  <span className="text-sm font-semibold tabular-nums">
+                    {fmtMoney(entries.reduce((s, e) => s + costOf(e.recipe) * e.servings, 0))}
+                  </span>
+                </div>
+              </section>
+
+              <section className="rounded-2xl bg-cream-100/70 border border-ink/[0.05] p-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-xs uppercase tracking-wider text-ink-muted font-semibold">Daily goals</p>
+                  <button onClick={() => editing ? saveGoals() : setEditing(true)}
+                    className="text-xs font-semibold text-ember-600 hover:text-ember-700 underline-offset-4 hover:underline">
+                    {editing ? "Save" : "Edit"}
+                  </button>
+                </div>
+                {editing ? (
+                  <div className="grid grid-cols-2 gap-2 mt-3">
+                    <GoalInput label="Calories" value={draft.calories} onChange={v => setDraft({...draft, calories:v})}/>
+                    <GoalInput label="Protein" unit="g" value={draft.protein} onChange={v => setDraft({...draft, protein:v})}/>
+                    <GoalInput label="Carbs"   unit="g" value={draft.carbs}   onChange={v => setDraft({...draft, carbs:v})}/>
+                    <GoalInput label="Fat"     unit="g" value={draft.fat}     onChange={v => setDraft({...draft, fat:v})}/>
+                  </div>
+                ) : (
+                  <p className="text-xs text-ink-muted mt-2 tabular-nums">
+                    {goals.calories} cal · {goals.protein}g protein · {goals.carbs}g carbs · {goals.fat}g fat
+                  </p>
+                )}
+              </section>
+
+              <section>
+                <h3 className="font-display text-base font-semibold tracking-tight mb-2">
+                  Logged{entries.length > 0 && <span className="text-ink-muted text-sm font-normal"> ({entries.length})</span>}
+                </h3>
+                {entries.length === 0 ? (
+                  <div className="rounded-2xl border border-dashed border-ink/10 bg-cream-50/40 px-4 py-6 text-center">
+                    <p className="text-sm text-ink-muted">Open a recipe and tap "Log to today" to start tracking.</p>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    <AnimatePresence initial={false}>
+                      {entries.map(e => (
+                        <LogEntry key={`${e.idx}-${e.ts || ""}`} entry={e}
+                          onAdjust={delta => onAdjust(e.idx, delta)}
+                          onRemove={() => onRemove(e.idx)}
+                          onOpen={() => onOpenRecipe(e.recipe)}/>
+                      ))}
+                    </AnimatePresence>
+                  </div>
+                )}
+              </section>
+            </div>
+          </motion.aside>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function PantryApp() {
+  const [ingredients, setIngredients] = useState([]);
+  const [filters, setFilters] = useState(DEFAULT_FILTERS);
+  const [allergens, setAllergens] = useState([]);
+  const [activeRecipeId, setActiveRecipeId] = useState(null);
+  const [plannerOpen, setPlannerOpen] = useState(false);
+  const [todayOpen, setTodayOpen] = useState(false);
+  const [plan, setPlan] = useState(EMPTY_PLAN);
+  const [nutritionGoals, setNutritionGoals] = useState(DEFAULT_GOALS);
+  const [nutritionLog, setNutritionLog] = useState({});
+  const [toast, setToast] = useState(null);
+  const [hydrated, setHydrated] = useState(false);
+
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.ingredients)) setIngredients(parsed.ingredients);
+        if (Array.isArray(parsed.allergens)) setAllergens(parsed.allergens);
+        if (parsed.nutritionGoals && typeof parsed.nutritionGoals === "object") {
+          setNutritionGoals({ ...DEFAULT_GOALS, ...parsed.nutritionGoals });
+        }
+        if (parsed.nutritionLog && typeof parsed.nutritionLog === "object") {
+          setNutritionLog(parsed.nutritionLog);
+        }
+        if (parsed.planIds) {
+          const restored = { ...EMPTY_PLAN };
+          Object.keys(restored).forEach(d => {
+            const ids = parsed.planIds[d] || [];
+            restored[d] = ids.map(id => RECIPES.find(r => r.id === id)).filter(Boolean);
+          });
+          setPlan(restored);
+        }
+      }
+    } catch (e) {}
+    setHydrated(true);
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    const planIds = {};
+    Object.keys(plan).forEach(d => { planIds[d] = plan[d].map(r => r.id); });
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ ingredients, allergens, planIds, nutritionGoals, nutritionLog })); } catch (e) {}
+  }, [ingredients, allergens, plan, nutritionGoals, nutritionLog, hydrated]);
+
+  useEffect(() => {
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 2000);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const matches = useMemo(() => matchRecipes(ingredients, RECIPES, { filters, allergens }), [ingredients, filters, allergens]);
+  const browseList = useMemo(() => ingredients.length > 0 ? [] : matchRecipes([], RECIPES, { filters, allergens }), [ingredients.length, filters, allergens]);
+
+  const activeMatch = activeRecipeId
+    ? (matches.find(m => m.recipe.id === activeRecipeId)
+        || browseList.find(m => m.recipe.id === activeRecipeId)
+        || (() => {
+          const r = RECIPES.find(rr => rr.id === activeRecipeId);
+          if (!r) return null;
+          const eff = effectiveRecipe(r, allergens);
+          return { recipe:r, matched:[], missing: eff.effectiveIngredients.map(i => i.name), substitutions: eff.substitutions, effectiveIngredients: eff.effectiveIngredients, matchScore:0, matchPercent:0 };
+        })())
+    : null;
+
+  const plannerCount = useMemo(() => Object.values(plan).reduce((s, arr) => s + arr.length, 0), [plan]);
+
+  const addIngredients = (items) => {
+    setIngredients(prev => {
+      const lower = new Set(prev.map(p => p.toLowerCase()));
+      const merged = [...prev];
+      for (const item of items) {
+        const trimmed = item.trim();
+        if (!trimmed) continue;
+        const key = trimmed.toLowerCase();
+        if (!lower.has(key)) { lower.add(key); merged.push(trimmed); }
+      }
+      return merged;
+    });
+  };
+  const removeIngredient = (item) => setIngredients(prev => prev.filter(i => i !== item));
+  const clearIngredients = () => setIngredients([]);
+
+  const addToDay = (day, recipe) => {
+    setPlan(prev => {
+      if (prev[day].some(r => r.id === recipe.id)) { setToast(`${recipe.name} is already on ${day}`); return prev; }
+      setToast(`Added to ${day}`);
+      return { ...prev, [day]:[...prev[day], recipe] };
+    });
+  };
+  const removeFromDay = (day, recipeId) => setPlan(prev => ({ ...prev, [day]: prev[day].filter(r => r.id !== recipeId) }));
+  const clearPlan = () => setPlan(EMPTY_PLAN);
+
+  const todaysLog = useMemo(() => nutritionLog[todayKey()] || [], [nutritionLog]);
+
+  const todayPercent = useMemo(() => {
+    if (nutritionGoals.calories <= 0) return 0;
+    const cals = todaysLog.reduce((sum, e) => {
+      const r = RECIPES.find(rr => rr.id === e.recipeId);
+      return r ? sum + r.nutrition.calories * e.servings : sum;
+    }, 0);
+    return Math.round((cals / nutritionGoals.calories) * 100);
+  }, [todaysLog, nutritionGoals]);
+
+  const logRecipe = (recipe, servings = 1) => {
+    setNutritionLog(prev => {
+      const tk = todayKey();
+      const existing = prev[tk] || [];
+      return { ...prev, [tk]: [...existing, { recipeId: recipe.id, servings, ts: Date.now() }] };
+    });
+    setToast(`Logged ${recipe.name}`);
+  };
+
+  const adjustLogServings = (entryIdx, delta) => {
+    setNutritionLog(prev => {
+      const tk = todayKey();
+      const existing = [...(prev[tk] || [])];
+      if (!existing[entryIdx]) return prev;
+      const newSize = Math.max(0.5, Math.min(10, Math.round((existing[entryIdx].servings + delta) * 2) / 2));
+      existing[entryIdx] = { ...existing[entryIdx], servings: newSize };
+      return { ...prev, [tk]: existing };
+    });
+  };
+
+  const removeLogEntry = (entryIdx) => {
+    setNutritionLog(prev => {
+      const tk = todayKey();
+      const existing = [...(prev[tk] || [])];
+      existing.splice(entryIdx, 1);
+      return { ...prev, [tk]: existing };
+    });
+  };
+
+  const clearTodayLog = () => {
+    setNutritionLog(prev => {
+      const next = { ...prev };
+      delete next[todayKey()];
+      return next;
+    });
+  };
+
+  const hasIngredients = ingredients.length > 0;
+  const showResults = hasIngredients && matches.length > 0;
+  const showNoMatches = hasIngredients && matches.length === 0;
+
+  return (
+    <div className="min-h-screen pb-24">
+      <Header onOpenToday={() => setTodayOpen(true)} todayPercent={todayPercent}
+        onOpenPlanner={() => setPlannerOpen(true)} plannerCount={plannerCount}/>
+      <main className="mx-auto max-w-7xl px-5 sm:px-8">
+        <section className="pt-8 sm:pt-14 pb-6 sm:pb-10">
+          <motion.div initial={{opacity:0,y:12}} animate={{opacity:1,y:0}} transition={{duration:0.5,ease:[0.22,1,0.36,1]}} className="max-w-3xl">
+            <p className="text-xs uppercase tracking-[0.18em] text-ember-700 font-semibold">Recipe finder · Meal planner</p>
+            <h1 className="font-display text-4xl sm:text-5xl md:text-6xl font-semibold tracking-tight leading-[1.05] mt-3">
+              What's for dinner? <span className="text-ember-600">Open the fridge.</span>
+            </h1>
+            <p className="mt-4 text-ink-muted text-base sm:text-lg max-w-2xl">
+              Tell us what's already in your kitchen and we'll surface the recipes worth cooking — sorted by what you have and what you'd need to grab.
+            </p>
+          </motion.div>
+        </section>
+
+        <section className="sticky top-[72px] z-20 -mx-5 sm:-mx-8 px-5 sm:px-8 py-4 glass border-y border-ink/[0.05]">
+          <div className="mx-auto max-w-5xl space-y-4">
+            <IngredientInput ingredients={ingredients} onAdd={addIngredients} onRemove={removeIngredient} onClear={clearIngredients}/>
+            <FilterBar filters={filters} onChange={setFilters} resultCount={hasIngredients ? matches.length : browseList.length}/>
+            <AllergyBar allergens={allergens} onChange={setAllergens}/>
+          </div>
+        </section>
+
+        <section className="pt-8 sm:pt-12">
+          {!hasIngredients && (
+            <div className="space-y-8">
+              <EmptyState variant="no-ingredients" onSuggestion={(s) => addIngredients([s])}/>
+              {browseList.length > 0 && (
+                <div>
+                  <div className="flex items-end justify-between mb-4">
+                    <div>
+                      <p className="text-xs uppercase tracking-wider text-ink-muted font-semibold">Or just browse</p>
+                      <h2 className="font-display text-2xl font-semibold mt-1">Crowd favorites</h2>
+                    </div>
+                  </div>
+                  <RecipeGrid matches={browseList.slice(0, 9)} onView={(id) => setActiveRecipeId(id)} hasIngredients={false}/>
+                </div>
+              )}
+            </div>
+          )}
+          {showNoMatches && <EmptyState variant="no-results"/>}
+          {showResults && (
+            <div>
+              <div className="flex items-end justify-between mb-4">
+                <div>
+                  <p className="text-xs uppercase tracking-wider text-ink-muted font-semibold">Best matches</p>
+                  <h2 className="font-display text-2xl font-semibold mt-1">{matches.length} {matches.length === 1 ? "recipe" : "recipes"} you can make</h2>
+                </div>
+              </div>
+              <RecipeGrid matches={matches} onView={(id) => setActiveRecipeId(id)} hasIngredients/>
+            </div>
+          )}
+        </section>
+
+        <footer className="mt-20 py-10 text-center text-xs text-ink-muted">
+          Pantry · {RECIPES.length} hand-written recipes · Standalone build
+        </footer>
+      </main>
+
+      <RecipeModal recipe={activeMatch ? activeMatch.recipe : null}
+        matched={activeMatch ? activeMatch.matched : []} missing={activeMatch ? activeMatch.missing : []}
+        substitutions={activeMatch ? (activeMatch.substitutions || []) : []}
+        effectiveIngredients={activeMatch ? activeMatch.effectiveIngredients : null}
+        onClose={() => setActiveRecipeId(null)} onAddToDay={addToDay} onLog={logRecipe}/>
+      <MealPlanner open={plannerOpen} plan={plan} onClose={() => setPlannerOpen(false)}
+        onRemove={removeFromDay} onClear={clearPlan} onOpenRecipe={(r) => setActiveRecipeId(r.id)}/>
+      <TodayPanel open={todayOpen} onClose={() => setTodayOpen(false)}
+        goals={nutritionGoals} onGoalsChange={setNutritionGoals}
+        log={todaysLog} onAdjust={adjustLogServings} onRemove={removeLogEntry} onClear={clearTodayLog}
+        onOpenRecipe={(r) => { setTodayOpen(false); setActiveRecipeId(r.id); }}/>
+      <Toast message={toast}/>
+    </div>
+  );
+}
+
+const boot = document.getElementById("boot");
+if (boot) boot.classList.add("hidden");
+const root = createRoot(document.getElementById("root"));
+root.render(<PantryApp/>);
+</script>
+</body>
+</html>
